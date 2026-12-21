@@ -50,6 +50,7 @@ Designed in Autodesk Fusion Electronics. 2 layers, about 44 × 78 mm, all SMD pa
 | 32 | ignition sense | HIGH = ignition on |
 | 33 | vibration sensor, wake-up source | LOW = shock |
 | 35 | battery voltage, 510k / 100k divider | analog |
+| 2 | not connected | |
 | 4, 12, 13, 14, 25, 26, 27 | used by the T-Call (modem UART, PWRKEY, reset, DTR, RI, LED) | |
 
 ## Bill of materials
@@ -105,6 +106,5 @@ The housing in [`enclosure/`](enclosure) is made for the Kawasaki Ninja 400. Two
 - The remote is permanently powered from the 5 V rail. It cannot be power cycled by the ESP32, which the factory reset of the remote needs, and its quiescent current adds to the standby budget.
 - The remote LED is not read back, so the firmware cannot tell whether a learning sequence succeeded.
 - The SHT31 has no real use in the housing.
-- The firmware has an optional siren output on GPIO 2. It is not routed on rev 1.
 
 See the [roadmap](../README.md#roadmap) for rev 2.

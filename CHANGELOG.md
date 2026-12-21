@@ -9,6 +9,11 @@ ignition and battery sensing, shock sensor, SHT31, buzzer and a built-in 868.3 M
 
 ## Firmware
 
+### 2.7.1
+
+- Comments corrected for the ignition divider fitted on rev 1 (100k over 33k).
+- Unused siren output on GPIO 2 removed (SMS `SIREN`, web button, alarm hook). GPIO 2 is not connected on rev 1.
+
 ### 2.7
 
 - Web interface: the menu now always starts closed.

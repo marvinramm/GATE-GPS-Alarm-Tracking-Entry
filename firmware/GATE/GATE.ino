@@ -1,5 +1,5 @@
 /* ============================================================
- *  G A T E   v2.7  —  GPS Alarm Tracking Entry
+ *  G A T E   v2.7.1  —  GPS Alarm Tracking Entry
  *  Carrier board for LilyGO T-Call A7670 V1.0
  *  ESP32-WROVER-E + A7670E   |   Kawasaki Ninja 400
  * ============================================================
@@ -73,7 +73,6 @@
  *    GATE             fire one garage door pulse
  *    SW2              fire the second remote button
  *    BUZZER           short beep, only available via SMS
- *    SIREN            external siren for 10 seconds
  *    WIFI ON / OFF    start or stop the web interface
  *    BALANCE          query prepaid credit over USSD
  *    SLEEP            go to deep sleep now
@@ -103,7 +102,7 @@
  *    Dev board:  25 26 modem UART | 4 PWRKEY | 27 reset | 14 DTR
  *                13 RING | 12 dev board status LED
  *    GATE:       18 door SW1 (LOW fires) | 19 SW2 | 21 SDA | 22 SCL
- *                2 siren | 23 buzzer (HIGH = on)
+ *                23 buzzer (HIGH = on) | GPIO 2 not connected
  *                32 ignition (HIGH = on) | 33 vibration (LOW = shock)
  *                35 battery through 510k/100k divider
  *    Off limits: 6..11 flash | 16 17 PSRAM
@@ -113,9 +112,9 @@
  *  floats, ext0 fires immediately and the board never stays asleep.
  *
  *  GPIO 32 must be left floating in software. The external divider of
- *  100k over 30k already defines the level. Enabling the internal
+ *  100k over 33k already defines the level. Enabling the internal
  *  pull-down puts about 45k in parallel with the lower leg and drops
- *  2.77 V to 1.83 V, below the 2.48 V threshold, so the line would read
+ *  2.98 V to 1.92 V (at 12 V), below the 2.48 V threshold, so the line would read
  *  low no matter what the bike does. See IGNITION_EXT_DIVIDER.
  *
  *  SMS length is 160 characters in text mode. Longer texts are split
@@ -195,9 +194,9 @@ static const uint32_t VIB_SETTLE_TIMEOUT_MS = 8000;
 static const bool     WAKE_ON_IGNITION = true;
 
 
-// The ignition input has an external divider on the board, 100k over 30k.
+// The ignition input has an external divider on the board, 100k over 33k.
 // The internal pull-down of about 45k would sit in parallel with the lower
-// leg and drag 2.77 V down to 1.83 V, which is below the 2.48 V threshold.
+// leg and drag 2.98 V down to 1.92 V (at 12 V), which is below the 2.48 V threshold.
 // So the pad must stay floating and the divider does the work.
 // Set this to false only when testing without the divider fitted, then the
 // internal pull-down keeps an open input from floating.
@@ -263,10 +262,8 @@ static_assert(GATE_PULSE_MS  <= 1500, "remote button must not be held that long"
 static_assert(GATE_PERIOD_MS >= 3000, "the transmitter needs a pause between pulses");
 static const uint16_t GATE_MAX_PULSES = 0;      // 0 means keep firing forever
 
-// ---- audible outputs ----
-static const uint32_t SIREN_MAX_MS    = 30000;
+// ---- buzzer ----
 static const uint32_t BUZZER_MAX_MS   = 10000;
-static const bool     SIREN_ON_ALARM  = false;  // siren on theft alarm
 
 // ---- battery divider 510k over 100k ----
 static const float    R_TOP    = 510000.0f;
@@ -298,7 +295,6 @@ static const uint8_t  SMS_MAX_PARTS = 4;
 #define REMOTE_SW2_PIN      19     // second button, LOW fires
 #define I2C_SDA_PIN         21
 #define I2C_SCL_PIN         22
-#define SIREN_PIN            2     // MOSFET, gate pull-down on the board
 #define BUZZER_PIN          23     // buzzer, HIGH is on
 #define IGNITION_PIN        32     // HIGH means ignition on
 #define VIBRATION_PIN       33     // LOW means shock detected
@@ -414,7 +410,6 @@ uint32_t trackInterval = 0;
 uint32_t trackLast     = 0;
 String   trackTarget;
 
-uint32_t sirenUntil  = 0;
 uint32_t buzzerUntil = 0;
 uint16_t gatePulses  = 0;
 uint32_t gateNext    = 0;
@@ -618,13 +613,11 @@ void remoteIdle()
   pinMode(REMOTE_SW2_PIN, OUTPUT); digitalWrite(REMOTE_SW2_PIN, HIGH);
 }
 
-// Buzzer and siren are active HIGH and must be silent after every reset.
+// The buzzer is active HIGH and must be silent after every reset.
 void silenceOutputs()
 {
   pinMode(BUZZER_PIN, OUTPUT); digitalWrite(BUZZER_PIN, LOW);
-  pinMode(SIREN_PIN,  OUTPUT); digitalWrite(SIREN_PIN,  LOW);
   buzzerUntil = 0;
-  sirenUntil  = 0;
 }
 
 // Samples both inputs for a second and reports what they actually do.
@@ -688,20 +681,9 @@ void buzzerOn(uint32_t ms)
 }
 void buzzerOff() { digitalWrite(BUZZER_PIN, LOW); buzzerUntil = 0; }
 
-// ---- siren ----
-void sirenOn(uint32_t ms)
-{
-  if (ms > SIREN_MAX_MS) ms = SIREN_MAX_MS;
-  sirenUntil = millis() + ms;
-  digitalWrite(SIREN_PIN, HIGH);
-  logWarn("siren on for " + String(ms / 1000) + " s");
-}
-void sirenOff() { digitalWrite(SIREN_PIN, LOW); sirenUntil = 0; }
-
-// Both timers live in the main loop so a hung task cannot leave them on.
+// The timer lives in the main loop so a hung task cannot leave it on.
 void audioTick()
 {
-  if (sirenUntil  && millis() > sirenUntil)  sirenOff();
   if (buzzerUntil && millis() > buzzerUntil) buzzerOff();
 }
 
@@ -1489,7 +1471,7 @@ String helpText()
          "GPS ON / OFF\n"
          "ALARM ON / OFF\n"
          "GATE | SW2\n"
-         "BUZZER | SIREN\n"
+         "BUZZER\n"
          "WIFI ON / OFF\n"
          "BALANCE | SLEEP | REBOOT";
 }
@@ -1544,7 +1526,7 @@ void handleCommand(const String &from, const String &raw)
     sendSms(from, "Alarm mode ON. Reporting every " + String(ALARM_SMS_MIN) + " min.");
   }
   else if (cmd == "ALARM OFF") {
-    rtcAlarmMode = false; sirenOff();
+    rtcAlarmMode = false;
     sendSms(from, "Alarm mode OFF.");
   }
   else if (cmd == "GATE" || cmd == "DOOR") {
@@ -1556,7 +1538,6 @@ void handleCommand(const String &from, const String &raw)
     buzzerOn(2000);
     sendSms(from, "Buzzer for 2 s.");
   }
-  else if (cmd == "SIREN") { sirenOn(10000); sendSms(from, "Siren for 10 s."); }
   else if (cmd == "WIFI ON") {
     wifiStart();
     sendSms(from, "Wi-Fi on.\nSSID " + WIFI_SSID + "\nhttp://" + WiFi.softAPIP().toString());
@@ -1821,7 +1802,6 @@ String jsonData()
   j += ",\"rssi\":"  + String(netRssi == 99 ? 0 : -113 + 2 * netRssi);
   j += ",\"alarm\":" + String(rtcAlarmMode ? "true" : "false");
   j += ",\"gate\":"  + String(gateRunning ? "true" : "false");
-  j += ",\"siren\":" + String(sirenUntil ? "true" : "false");
   j += ",\"busy\":"  + String(webCmd.length() ? "true" : "false");
   j += ",\"reply\":\"" + webCmdReply + "\"";
   j += ",\"up\":"    + String(millis() / 1000);
@@ -2178,7 +2158,6 @@ void goToSleep(uint32_t minutes)
   gateStop();
   wifiStop();
   stopBackgroundTask();
-  sirenOff();
   buzzerOff();
   modemEnd();
   remoteIdle();
@@ -2232,14 +2211,13 @@ void runWebCommand()
   else if (c == "SW2")       { remotePress(2, GATE_PULSE_MS); webCmdReply = "button 2 sent"; }
   else if (c == "GATE AUTO") { gateStart("web interface");    webCmdReply = "door remote repeating"; }
   else if (c == "GATE STOP") { gateStop();                    webCmdReply = "door remote stopped"; }
-  else if (c == "SIREN")     { sirenOn(10000);                webCmdReply = "siren for 10 s"; }
   else if (c == "BUZZER")    { buzzerOn(2000);                webCmdReply = "buzzer"; }
   else if (c == "GPS ON")    { webCmdReply = gnssPower(true) ? "GNSS on" : "GNSS start failed"; }
   else if (c == "GPS OFF")   { gnssPower(false);              webCmdReply = "GNSS off"; }
   else if (c == "ALARM ON")  { rtcAlarmMode = true; rtcAlarmStartMin = totalMin();
                                rtcAlarmMotionMin = totalMin();
                                if (!gnssActive) gnssPower(true); webCmdReply = "alarm armed"; }
-  else if (c == "ALARM OFF") { rtcAlarmMode = false; sirenOff(); webCmdReply = "alarm cleared"; }
+  else if (c == "ALARM OFF") { rtcAlarmMode = false; webCmdReply = "alarm cleared"; }
   else if (c == "MODEM ON")  { webCmdReply = modemBegin() ? "modem registered" : "no coverage"; }
   else if (c == "BALANCE")   { queryBalance(); webCmdReply = "credit " + balanceString(); }
   else if (c == "LOCATE")    { webCmdReply = waitForFix(30000) ? "fix acquired" : "no fix yet"; }
@@ -2377,8 +2355,6 @@ void cycleAlarm(bool withDelay = true)
   rtcAlarmStartMin  = totalMin();
   rtcAlarmMotionMin = totalMin();
 
-  if (SIREN_ON_ALARM) sirenOn(SIREN_MAX_MS);
-
   // Bring the web interface up right away. Waiting until the modem and the
   // fix are done would leave the rider staring at a dead phone for a minute.
   if (WIFI_ON_IGNITION && readIgnition()) { ignitionOn = true; wifiStart(); }
@@ -2389,10 +2365,10 @@ void cycleAlarm(bool withDelay = true)
     goToSleep(5);
     return;
   }
-  if (ignitionOn) { rtcAlarmMode = false; sirenOff(); cycleActive(); return; }
+  if (ignitionOn) { rtcAlarmMode = false; cycleActive(); return; }
 
   if (!lastFix.valid || lastFix.fromRtc) waitForFix(GNSS_TIMEOUT_MS);
-  if (ignitionOn) { rtcAlarmMode = false; sirenOff(); cycleActive(); return; }
+  if (ignitionOn) { rtcAlarmMode = false; cycleActive(); return; }
 
   vbat = readVbat();
   readClimate();
@@ -2410,7 +2386,6 @@ void cycleActive()
   // The rider is on the bike, so any alarm is over.
   if (rtcAlarmMode) {
     rtcAlarmMode = false;
-    sirenOff();
     logOk("alarm mode cleared by the ignition");
   }
   rtcVibLoop = 0;
@@ -2636,7 +2611,6 @@ void loop()
       if (ignitionOn) {
         if (rtcAlarmMode) {
           rtcAlarmMode = false;
-          sirenOff();
           logOk("alarm mode cleared by the ignition");
           if (modemUp && netRegistered)
             sendSms(ADMIN_NUMBER, "GATE: alarm cleared, ignition is on.");
@@ -2737,7 +2711,7 @@ void loop()
     bool tooLong = (now - rtcAlarmStartMin > ALARM_MAX_MIN);
 
     if (quiet || tooLong) {
-      rtcAlarmMode = false; sirenOff();
+      rtcAlarmMode = false;
       String why = quiet ? String(ALARM_QUIET_MIN) + " min without motion"
                          : String(ALARM_MAX_MIN) + " min runtime";
       logInfo("alarm cleared, " + why);
@@ -2751,7 +2725,7 @@ void loop()
   // ---- go to sleep once there is nothing left to do ----
   static uint32_t idleSince = 0;
   bool busy = ignitionOn || rtcAlarmMode || trackInterval ||
-              pendingCount > 0 || sirenUntil || buzzerUntil ||
+              pendingCount > 0 || buzzerUntil ||
               gateRunning ||
               (wifiActive && WiFi.softAPgetStationNum() > 0);
 

@@ -69,7 +69,7 @@ a.map{display:block;text-align:center;margin:0 14px 18px;padding:13px;border-rad
 
 <div id="sheet" class="sheet" hidden>
  <div class="panel" role="menu">
-  <a href="/control"><span class="mi">&#9679;</span>Control<small>door, GNSS, alarm, siren</small></a>
+  <a href="/control"><span class="mi">&#9679;</span>Control<small>door, GNSS, alarm, buzzer</small></a>
   <a href="/log"><span class="mi">&#9776;</span>Log<small>live serial output</small></a>
   <a href="/settings"><span class="mi">&#9881;</span>Settings<small>numbers, Wi-Fi, alarm, firmware</small></a>
   <button id="close">Close</button>
@@ -443,7 +443,6 @@ button.danger{border-color:#4a1f1f;color:var(--bad)}
   <button data-c="ALARM ON" class="warn">Arm now</button>
   <button data-c="ALARM OFF">Disarm</button>
   <button data-c="BUZZER">Buzzer</button>
-  <button data-c="SIREN" class="warn">Siren 10 s</button>
  </div>
 
  <div class="lab">Network</div>
