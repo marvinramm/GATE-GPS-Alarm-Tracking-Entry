@@ -243,7 +243,7 @@ class FbpGateBle extends GateBle {
 
   Future<void> _subscribe(BluetoothDevice dev) async {
     for (final s in _subs) {
-      await s.cancel();
+      unawaited(s.cancel());
     }
     _subs.clear();
     _otaNotify = false;
@@ -398,10 +398,10 @@ class FbpGateBle extends GateBle {
     _poll?.cancel();
     _poll = null;
     _polling = false;
-    await _connSub?.cancel();
+    unawaited(_connSub?.cancel());
     _connSub = null;
     for (final s in _subs) {
-      await s.cancel();
+      unawaited(s.cancel());
     }
     _subs.clear();
     _chars.clear();

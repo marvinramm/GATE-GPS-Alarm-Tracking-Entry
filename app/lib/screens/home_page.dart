@@ -157,14 +157,17 @@ class StatusView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 2.0,
-          children: cards,
+        LayoutBuilder(
+          builder: (context, c) {
+            final w = (c.maxWidth - 10) / 2;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final card in cards) SizedBox(width: w, child: card),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 16),
         Text(

@@ -233,7 +233,7 @@ abstract class GateBle implements OtaTransport {
       await write();
       return await c.future.timeout(timeout);
     } finally {
-      await sub.cancel();
+      unawaited(sub.cancel());
     }
   }
 

@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 import 'ble/device_store.dart';
@@ -42,11 +40,7 @@ class GateApp extends StatelessWidget {
       darkTheme: buildGateTheme(),
       themeMode: ThemeMode.dark,
       locale: locale,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: RootPage(
         ble: ble,

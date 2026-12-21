@@ -196,7 +196,7 @@ class OtaUpdater {
       return _fail(OtaMessage(OtaKind.error, msg: '$e'), sent, total);
     } finally {
       _waiter = null;
-      await sub.cancel();
+      unawaited(sub.cancel());
     }
   }
 
