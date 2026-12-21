@@ -32,6 +32,13 @@ flutter build apk --release
 
 The APK lands in `build/app/outputs/flutter-apk/app-release.apk`.
 
+Demo mode with sample data and no Bluetooth (used for the screenshots in `docs/images/app/`):
+
+```sh
+flutter run -t lib/main_demo.dart
+flutter build apk --debug -t lib/main_demo.dart
+```
+
 ### Release signing
 
 `android/app/build.gradle.kts` reads `android/key.properties` if it exists:
