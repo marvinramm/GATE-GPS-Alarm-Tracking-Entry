@@ -1,0 +1,14 @@
+# Arduino / PlatformIO
+.pio/
+.vscode/
+build/
+*.elf
+*.map
+*.bin
+
+# Local secrets, never commit your phone number or SIM PIN
+secrets.h
+
+# OS
+.DS_Store
+Thumbs.db
