@@ -31,6 +31,10 @@ Set your defaults in [`GATE/config.h`](GATE/config.h) before the first flash: `D
 
 **Going from 2.x to 3.x needs USB once.** Version 3 uses a new partition table with two 1.94 MB app slots, because BLE does not fit into the old 1.25 MB slots. A partition table cannot be changed over the air.
 
+## Releases
+
+Releases are built by GitHub Actions ([`.github/workflows/release.yml`](../.github/workflows/release.yml)): bump `FW_VERSION` in `GATE/config.h` (and the app version in `app/pubspec.yaml` if the app changed), add the sections to `CHANGELOG.md`, then push a tag `vX.Y.Z` equal to `FW_VERSION`. The workflow compiles the firmware with core 4.0.0, tests and builds the signed app, and publishes both images, the APK, checksums and the changelog sections as a release. Every push to `main` runs the [CI](../.github/workflows/ci.yml) (firmware compile, app analyze and tests).
+
 ## Structure
 
 | File | Content |

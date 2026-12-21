@@ -1,0 +1,172 @@
+name: Release
+
+# Builds the firmware images and the signed Android app and publishes them as a GitHub release.
+#
+# Trigger: push a tag vX.Y.Z equal to FW_VERSION in firmware/GATE/config.h,
+# or start it under Actions → Release → Run workflow (tag is created on the selected commit).
+# With "publish" off the files are only attached to the run as an artifact (test run).
+#
+# Repository secrets (Settings → Secrets and variables → Actions), all required for a release:
+#   ANDROID_KEYSTORE_BASE64   release keystore, base64 -w0 gate-release.jks
+#   ANDROID_KEYSTORE_PASSWORD keystore password
+#   ANDROID_KEY_ALIAS         key alias
+#   ANDROID_KEY_PASSWORD      key password
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. v3.2.1 (must match FW_VERSION)'
+        required: true
+      publish:
+        description: 'Publish the release (off = test run, files as artifact only)'
+        type: boolean
+        default: true
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+  ESP32_CORE: '4.0.0'
+  ESP32_INDEX: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag and versions
+        id: ver
+        run: |
+          FW=$(grep -oP '#define FW_VERSION\s+"\K[^"]+' firmware/GATE/config.h)
+          APP=$(grep -oP '^version:\s*\K[0-9.]+' app/pubspec.yaml)
+          echo "fw=$FW" >> "$GITHUB_OUTPUT"; echo "app=$APP" >> "$GITHUB_OUTPUT"
+          if [ "$TAG" != "v$FW" ]; then
+            echo "::error::Tag $TAG does not match FW_VERSION $FW in firmware/GATE/config.h"; exit 1
+          fi
+          echo "Firmware $FW, app $APP"
+
+      # ---------------- firmware ----------------
+      - uses: arduino/setup-arduino-cli@v2
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.arduino15
+          key: arduino-esp32-${{ env.ESP32_CORE }}
+
+      - name: ESP32 core
+        run: |
+          arduino-cli config init --overwrite --additional-urls "$ESP32_INDEX"
+          arduino-cli core update-index
+          arduino-cli core install "esp32:esp32@$ESP32_CORE"
+
+      - name: Build firmware
+        run: |
+          firmware/build.sh
+          mkdir -p dist
+          cp firmware/build/GATE_v${{ steps.ver.outputs.fw }}.bin firmware/build/GATE_v${{ steps.ver.outputs.fw }}_full.bin dist/
+
+      # ---------------- app ----------------
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Test app
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Android signing
+        working-directory: app
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Signing secrets missing, a release with the debug key could not update the installed app"; exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          cat > android/key.properties <<PROPS
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=$RUNNER_TEMP/release.jks
+          PROPS
+
+      # Phones only (ARM), the x86_64 emulator build would add a third to the size.
+      - name: Build app
+        working-directory: app
+        run: |
+          flutter build apk --release --target-platform android-arm,android-arm64 \
+            --obfuscate --split-debug-info=build/symbols
+          cp build/app/outputs/flutter-apk/app-release.apk ../dist/GATE-app-v${{ steps.ver.outputs.app }}.apk
+          rm -f android/key.properties "$RUNNER_TEMP/release.jks"
+
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      # ---------------- release notes ----------------
+      - name: Release notes
+        run: |
+          FW=${{ steps.ver.outputs.fw }}; APP=${{ steps.ver.outputs.app }}
+          # section "### <version>" below "## <part>" in CHANGELOG.md
+          section() { awk -v part="## $1" -v ver="### $2" '
+            $0==part {inpart=1; next}
+            inpart && /^## / {inpart=0}
+            inpart && $0==ver {on=1; next}
+            on && /^###? / {on=0}
+            on {print}' CHANGELOG.md; }
+          {
+            echo "**GATE firmware $FW** and **Android app $APP**."
+            echo
+            echo "## Firmware $FW"
+            section Firmware "$FW"
+            if [ -n "$(section App "$APP")" ]; then echo; echo "## App $APP"; section App "$APP"; fi
+            echo
+            echo "## Update"
+            echo
+            echo "| Coming from | How |"
+            echo "|---|---|"
+            echo "| 2.x or 3.0.0 | flash \`GATE_v${FW}_full.bin\` over USB at \`0x0\` ([web flasher](https://espressif.github.io/esptool-js/), Chrome or Edge). Clears the settings. |"
+            echo "| 3.0.1 or newer | app → Device → Firmware update → \`GATE_v${FW}.bin\` |"
+            echo
+            echo "Install \`GATE-app-v${APP}.apk\` over the old app (Android 8 or newer). Step by step: [docs/installation.md](docs/installation.md)."
+            echo
+            echo "Built by GitHub Actions with the ESP32 Arduino core $ESP32_CORE and Flutter 3.50.3."
+          } > notes.md
+          cat notes.md
+
+      - name: Test run artifact
+        if: env.PUBLISH != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-${{ env.TAG }}
+          path: |
+            dist/
+            notes.md
+
+      - name: Publish release
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" \
+            --title "GATE firmware ${{ steps.ver.outputs.fw }} · App ${{ steps.ver.outputs.app }}" \
+            --notes-file notes.md
