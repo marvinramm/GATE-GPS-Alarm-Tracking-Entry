@@ -33,6 +33,8 @@ Designed in Autodesk Fusion Electronics. 2 layers, about 44 × 78 mm, all SMD pa
 
 **Vibration sensor.** S1 is a small SMD shock switch that closes briefly on movement. 100k pull-up to 3.3 V, so a shock pulls GPIO 33 low. It is the wake-up source for the theft alarm and costs no current while the bike is parked.
 
+*Sensitivity of rev 1:* S1 is a rolling ball switch. The balls bridge the contacts for microseconds only, and only with a strong hit. In tests a light knock did not register, a hard hit gave one event. Two reasons add up: the switch itself needs a lot of acceleration, and contacts this short can slip through the level detection of the deep sleep wake-up. **Rework for rev 1:** solder a 100 nF capacitor (0603 or 0805) from GPIO 33 to GND, directly across S1. Every contact then discharges it and the 100k pull-up recharges it in about 10 ms, so even a microsecond contact becomes a clean 10 ms pulse that the wake-up and the interrupt cannot miss. This does not make the ball switch itself more sensitive.
+
 **Temperature and humidity.** SHT31-DIS on I2C (GPIO 21 / 22, address 0x44). Not needed for the use case, unused since firmware 3.1 and removed in rev 2.
 
 **Buzzer.** CMI-9705 magnetic buzzer with integrated driver (80 dB) at 5 V, switched by Q4 from GPIO 23. Removed in rev 2.
@@ -131,7 +133,7 @@ That is about 55 mAh per day or 1.7 Ah per month. A small motorcycle battery is 
 4. **Reverse polarity protection without quiescent current.** A P-MOSFET in the plus line (gate to ground through a resistor, Zener clamp gate to source) instead of the LM74700. Slightly higher loss than the ideal diode controller, which does not matter at GATE's current. Keep the TVS diode.
 5. **Low-Iq buck.** A regulator chosen by its measured no-load input current at 12 V (low µA range), 3.3 V output directly for the ESP32. The modem gets its own rail behind the load switch (item 2).
 6. **Switched supply for the remote board** (also needed for its factory reset, see [remote-learning.md](../docs/remote-learning.md)).
-7. **Vibration switch pull-up** to 1 MΩ, or the ESP32 internal pull-up only during sleep, so a switch resting closed costs a few µA instead of 33 µA.
+7. **Accelerometer instead of the ball switch.** A low power 3-axis accelerometer (for example LIS2DH12 or LIS3DH class, a few µA in low power mode) with its wake-on-motion interrupt on GPIO 33. Adjustable threshold and duration, reproducible sensitivity, independent of mounting orientation, and the firmware can read the actual movement to tell a bump from a bike being pushed away. Replaces S1 and its pull-up.
 8. Remove SHT31 with its pull-ups and the buzzer with Q4.
 
 Target for rev 2: well below 0.1 mA in standby with the board sleeping and the modem rail off.
@@ -139,6 +141,7 @@ Target for rev 2: well below 0.1 mA in standby with the board sleeping and the m
 ## Known limitations of rev 1
 
 - Standby current of 2.3 mA, mostly the dev board (see above).
+- The ball type shock switch needs a hard hit and its very short contacts can be missed in deep sleep. Rework with a 100 nF capacitor, see [vibration sensor](#circuit-blocks). Rev 2 uses an accelerometer.
 - The remote is permanently powered from the 5 V rail. It cannot be power cycled by the ESP32, which the factory reset of the remote needs, and its quiescent current adds to the standby budget.
 - The remote LED is not read back, so the firmware cannot tell whether a learning sequence succeeded.
 - The SHT31 and the buzzer have no real use and are dropped in rev 2.

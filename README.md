@@ -112,6 +112,7 @@ Step by step guide: **[docs/installation.md](docs/installation.md)**
 - [ ] **Standby current** from 2.3 mA to well below 0.1 mA: ESP32 and A7670E modules directly on the board instead of the dev board, load switch for the modem supply, switched battery divider, P-MOSFET reverse polarity protection instead of the LM74700, low-Iq regulator. Details in [hardware/README.md](hardware/README.md#standby-current).
 - [ ] Remove the temperature and humidity sensor (SHT31) and its pull-ups.
 - [ ] Remove the buzzer (LS1) and its driver MOSFET (Q4).
+- [ ] **Accelerometer** with wake-on-motion interrupt instead of the ball type shock switch: adjustable sensitivity, independent of orientation.
 - [ ] Switchable supply for the remote board: lower standby current and a power cycle for its factory reset.
 - [ ] Read back the LED of the remote, so the firmware knows whether a learning sequence worked.
 - [ ] Teach the remote from GATE: the board plays the button combinations that put the transmitter into its learning mode, the original remote is held next to it, done. Concept in [docs/remote-learning.md](docs/remote-learning.md).
