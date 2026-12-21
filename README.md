@@ -62,6 +62,7 @@ app/                  Android app (Flutter), BLE control and firmware update
 hardware/pcb/         schematic, ODB++ manufacturing data, BOM, pick & place
 hardware/enclosure/   3D printable housing for the Kawasaki Ninja 400 (3MF)
 hardware/README.md    circuit description, pin map and full BOM
+docs/installation.md  flashing, app install, first setup, wiring, troubleshooting
 docs/firmware.md      operation: modes, battery, coverage, app, SMS commands, settings
 docs/ble-protocol.md  BLE GATT service used by the app
 docs/remote-learning.md  planned: programming the remote from GATE itself
@@ -91,15 +92,19 @@ Operation, the low battery and coverage logic, SMS commands and settings: [docs/
 
 ## App
 
-The Android app (`GATE-app.apk` in the release) finds GATE over BLE while it is awake, pairs with the PIN and mirrors the web interface: live data, control, settings, device information with live log, and the firmware update over BLE. Source and build instructions in [app/](app).
+![GATE app: status, control, settings, device](docs/images/app_screens.png)
+
+The Android app (`GATE-app-vX.Y.Z.apk` in the release) finds GATE over BLE while it is awake, pairs with the PIN and mirrors the web interface: live data, control, settings, device information with live log, and the firmware update over BLE. Source and build instructions in [app/](app), more screenshots in [docs/images/app/](docs/images/app).
 
 ## Installation
 
-- `BAT` to the battery through an **inline fuse** close to the battery. The board has no fuse of its own.
-- `IGN` to a line that carries 12 V only with the ignition on.
-- Use a SIM that can receive SMS, check its PIN, and register the number of the board on your phone.
-- Turn the key, open the app, pair with the PIN and set the admin number, the SIM PIN, a new Wi-Fi password and a new BLE PIN.
-- Before mounting the remote board, copy the code of your original Hörmann remote to it (see the manual of the remote, or [docs/remote-learning.md](docs/remote-learning.md)).
+Step by step guide: **[docs/installation.md](docs/installation.md)**
+
+1. Flash `GATE_vX.Y.Z_full.bin` once over USB, directly in the browser with the [Espressif web flasher](https://espressif.github.io/esptool-js/) (Chrome or Edge, address `0x0`) or with esptool.
+2. Install `GATE-app-vX.Y.Z.apk` on the phone and pair with the PIN `123456`.
+3. Set the admin number, SIM PIN, a new Wi-Fi password and a new BLE PIN in the app.
+4. Wire `BAT` to the battery through an **inline fuse**, `IGN` to a line that is live with the ignition on.
+5. Later updates: `GATE_vX.Y.Z.bin` from the app or the web page, no cable needed.
 
 ## Roadmap
 
