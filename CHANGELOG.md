@@ -33,6 +33,13 @@ device information with live log and firmware update over BLE.
 
 ## Firmware
 
+### 3.2.0
+
+- **Parked history in the log.** Lines written while the ignition is off (motion wake-ups with the number of shocks,
+  false alarms, timer checks, low battery, sleep) are kept in RTC memory (last 40 lines) and shown at the top of
+  the log after the next key on, with boot number and age. Before, everything that happened while parked was lost
+  in deep sleep, so a motion test could not be checked in the app.
+
 ### 3.1.2
 
 - The OTA chunk size reported to the app is limited to 512 bytes (ATT limit). Firmware 3.1.1 reported 514 with an

@@ -185,6 +185,8 @@ void setup()
 
   sensorsInit();
   radioInit();
+  ignitionOn = readIgnition();         // decides whether lines go to the parked history
+  logReplayHistory();
   logInfo("GATE " FW_VERSION ", " + bleName() + ", boot " + String(rtcBootCount));
 
   if (causes & BIT(ESP_SLEEP_WAKEUP_EXT0))  { wokeByVib = true; rtcWakeMotion++;   logWarn("woke on motion"); }

@@ -85,3 +85,19 @@ The app has additionally `GATE AUTO` / `GATE STOP`, `LOCATE`, `MODEM ON`, `TESTS
 ## Serial console
 
 115200 baud, one line per event with time since boot and a tag (`INFO`, `WARN`, `SMS`, `GNSS`, `BLE`, ...). The same lines appear in the Log tab of the app.
+
+While parked GATE sleeps and BLE is off, so nothing can be watched live. The lines written while the ignition is off are kept in RTC memory (last 40) and appear at the top of the log after the next key on, marked with the boot number and their age, for example:
+
+```
+00:00:00 INFO --- while parked, last 6 lines (#boot, age) ---
+00:00:00 WARN #42 -12 min: woke on motion
+00:00:00 VIB  #42 -12 min: motion, watching for 10 s
+00:00:00 WARN #42 -12 min: motion confirmed, 3 shocks
+00:00:00 INFO --- now ---
+```
+
+## Testing the shock sensor
+
+1. **Key on:** every shock shows up live in the Log tab as `VIB shock, total n` and in the status as the shock counter. If nothing appears when you tap the housing, check the line `pin test ... shock x/100 low` after a power-up: `100/100` means the pin is stuck low, `0/100` with no shocks means the switch does not close (try another orientation).
+2. **Parked:** set the arming delay to 0 for the test. Turn the key off and disconnect the app, GATE sleeps about 20 s later. Wait a few more seconds, then shake: at least the number of shocks set in *Shocks* (default 3) within 10 s, the waking shock counts as the first. After the entry delay (default 3 min) the alarm SMS goes out. Turn the key on and read the parked history in the log.
+

@@ -16,6 +16,7 @@ inline void logGps (const String &m) { logLine("GNSS", m); }
 inline void logVib (const String &m) { logLine("VIB ", m); }
 inline void logBle (const String &m) { logLine("BLE ", m); }
 
+void     logReplayHistory();             // parked lines from RTC memory into the log
 uint32_t logHead();                       // number of lines written so far
 bool     logGet(uint32_t index, char *out, size_t len);   // false if overwritten
 String   oneLine(String s);
