@@ -9,6 +9,13 @@ ignition and battery sensing, shock sensor, SHT31, buzzer and a built-in 868.3 M
 
 ## App
 
+### 1.1.0
+
+- For firmware 3.1: Wi-Fi settings, Wi-Fi commands and temperature / humidity removed.
+- **Log tab**: the live log of GATE has its own tab with filters (errors, warnings, SMS, GNSS, BLE, motion),
+  colours by severity, auto scroll with pause, copy and share.
+- The device page keeps device information and the firmware update.
+
 ### 1.0.1
 
 - Pairing: the bond state of Android decides whether pairing worked, and the first read after a fresh pairing is

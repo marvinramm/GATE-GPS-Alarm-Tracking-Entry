@@ -1,15 +1,16 @@
 # GATE app
 
-Android app for the GATE motorcycle tracker. It talks to the ESP32 over Bluetooth LE using the protocol in [`docs/ble-protocol.md`](../docs/ble-protocol.md) (firmware 3.x) and mirrors the web interface of the device.
+Android app for the GATE motorcycle tracker. It talks to the ESP32 over Bluetooth LE using the protocol in [`docs/ble-protocol.md`](../docs/ble-protocol.md) (firmware 3.1 or newer). BLE is the only local connection to GATE, there is no Wi-Fi or web interface.
 
 ## Features
 
 - **Scan and connect**: lists devices named `GATE_<serial>` that advertise the GATE service, with serial and signal. Remembers the last device and reconnects on start or as soon as it shows up. GATE is only reachable while awake (ignition on, alarm running or a short wake-up).
 - **Pairing**: requests MTU 517 and bonds right after connecting. Android asks for the 6 digit passkey (default `123456`). Clear message when pairing fails or the bond was deleted on GATE.
-- **Status**: pills for ignition, network (dBm), GPS (fix / search / off), alarm, door repeat, bad coverage, low battery latch, SMS outbox, Wi-Fi and busy. Large speed in km/h, temperature and humidity (hidden without sensor), satellites, battery coloured by the device thresholds, coordinates with HDOP and *Open in Maps*. Live via STATUS notifications, polling every 2 s as fallback. Keep screen on toggle.
-- **Control**: every command of the protocol (door pulse, second button, repeat start/stop, buzzer, GNSS on/off, locate, arm/disarm, modem on, prepaid credit, test SMS, Wi-Fi on/off, low battery reset, coverage reset, forget phones, sleep, restart, factory reset). Dangerous commands need a confirmation. Shows the RESPONSE message and the busy state.
+- **Status**: pills for ignition, network (dBm), GPS (fix / search / off), alarm, door repeat, bad coverage, low battery latch, SMS outbox and busy. Large speed in km/h, satellites, battery coloured by the device thresholds, coordinates with HDOP and *Open in Maps*. Live via STATUS notifications, polling every 2 s as fallback. Keep screen on toggle.
+- **Control**: every command of the protocol (door pulse, second button, repeat start/stop, buzzer, GNSS on/off, locate, arm/disarm, modem on, prepaid credit, test SMS, low battery reset, coverage reset, forget phones, sleep, restart, factory reset). Dangerous commands need a confirmation. Shows the RESPONSE message and the busy state.
 - **Settings**: form for all SETTINGS keys with the documented ranges, reads on open and writes only changed keys.
-- **Device**: INFO values, live log (last 500 lines), firmware update over BLE with progress, speed and remaining time. Updates also work over Wi-Fi in the web interface (`http://192.168.4.1`, Settings page).
+- **Log**: live log of GATE in its own tab (last 500 lines), filter chips (all, errors, warnings, SMS, GNSS, BLE, motion), colours by severity, auto scroll with pause, copy, share and clear.
+- **Device**: INFO values and the firmware update over BLE with progress, speed and remaining time.
 - English and German, following the device language.
 
 ## Notes
