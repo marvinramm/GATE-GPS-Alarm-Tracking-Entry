@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the GATE firmware with arduino-cli and writes the release images to firmware/build/.
-#   GATE_vX.Y.Z.bin       application only, for updates over Wi-Fi or BLE
+#   GATE_vX.Y.Z.bin       application only, for updates over BLE
 #   GATE_vX.Y.Z_full.bin  bootloader + partition table + app, for an empty board at 0x0
 set -euo pipefail
 cd "$(dirname "$0")"

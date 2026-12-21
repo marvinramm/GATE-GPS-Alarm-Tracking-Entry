@@ -24,10 +24,9 @@ Developed by **Marvin Ramm**, designed for the Kawasaki Ninja 400. This is the *
 - **Low standby current:** ESP32 in deep sleep, modem completely off, roughly 0.3 mA while parked. Short wake-ups every 90 min for the SMS inbox.
 - **Garage aware:** GATE detects a parking spot without coverage by itself (when the key goes off or after failed attempts) and then leaves the modem off. Messages wait in an outbox until the bike is back in coverage. The theft alarm always tries to report.
 - **Automotive input:** ideal diode reverse polarity protection (LM74700-Q1), 1500 W TVS diodes, 36 V capable 5 V power module, ESD protected inputs.
-- **Switched output** for accessories like a wireless phone charger, plus a **loud buzzer** (80 dB) and a **temperature and humidity sensor** (both rev 1 only).
+- **Switched output** for accessories like a wireless phone charger, plus a **loud buzzer** (80 dB, rev 1 only). Rev 1 also carries a temperature and humidity sensor, the firmware no longer uses it.
 - **Android app over BLE:** advertises as `GATE_<chip serial>`, paired with a 6 digit PIN. Live data, door and alarm control, settings, live log and firmware update, see [app/](app).
-- **Web interface** over its own Wi-Fi access point with the same functions.
-- **Firmware updates** over BLE from the app or over Wi-Fi from the browser. The door remote keeps working during an update, it runs on its own CPU core.
+- **Firmware updates** over BLE from the app, no cable needed. The door remote keeps working during an update, it runs on its own CPU core.
 
 ## How it works
 
@@ -45,10 +44,10 @@ flowchart LR
     ESP --> SSR[2 × CPC1017N] --> RC[868.3 MHz remote] -.-> DOOR((Garage door))
     ESP --> BZ[Buzzer]
     MOD -. SMS .-> PHONE((Phone))
-    ESP -. BLE / Wi-Fi .-> APP((App))
+    ESP -. BLE .-> APP((App))
 ```
 
-1. **Key on:** GATE wakes up through the ignition line, starts BLE and the Wi-Fi access point and presses the remote button every few seconds until the key goes off again. Each press is limited by a hardware timer, so the transmitter can never slip into its learning mode by accident.
+1. **Key on:** GATE wakes up through the ignition line, starts BLE and presses the remote button every few seconds until the key goes off again. Each press is limited by a hardware timer, so the transmitter can never slip into its learning mode by accident.
 2. **Key off:** after an arming delay of 15 minutes the board goes into deep sleep. The modem is switched off completely.
 3. **Shock:** the vibration switch wakes the ESP32. It counts shocks for 10 seconds. A single bump goes back to sleep without powering up the modem. Real movement starts the entry delay (turning the key cancels it), then the alarm SMS with the position goes out and repeats until the bike has been still for 15 minutes.
 4. **Housekeeping:** every 90 minutes a short wake-up reads the SMS inbox and measures the battery. Not with a low battery, and only every 12 h where there is no coverage.
@@ -84,9 +83,9 @@ The **enclosure** is made for the Kawasaki Ninja 400 and mainly meant for motorc
 
 ## Firmware
 
-Every [release](../../releases) contains `GATE_vX.Y.Z_full.bin` for an empty board (`esptool.py --chip esp32 write_flash 0x0 ...`) and `GATE_vX.Y.Z.bin` for updates from the app or the web page. Coming from firmware 2.x, flash the full image over USB once, the partition table changed.
+Every [release](../../releases) contains `GATE_vX.Y.Z_full.bin` for an empty board (`esptool.py --chip esp32 write_flash 0x0 ...`) and `GATE_vX.Y.Z.bin` for updates from the app. Coming from firmware 2.x, flash the full image over USB once, the partition table changed.
 
-To build it yourself: Arduino IDE with the ESP32 core 4.0, board *ESP32 Dev Module*, PSRAM enabled, partition scheme *Custom*, or `firmware/build.sh`. Defaults (phone number, PINs, Wi-Fi password) are in `firmware/GATE/config.h`, see [firmware/README.md](firmware/README.md).
+To build it yourself: Arduino IDE with the ESP32 core 4.0, board *ESP32 Dev Module*, PSRAM enabled, partition scheme *Custom*, or `firmware/build.sh`. Defaults (phone number, PINs) are in `firmware/GATE/config.h`, see [firmware/README.md](firmware/README.md).
 
 Operation, the low battery and coverage logic, SMS commands and settings: [docs/firmware.md](docs/firmware.md).
 
@@ -94,7 +93,7 @@ Operation, the low battery and coverage logic, SMS commands and settings: [docs/
 
 ![GATE app: status, control, settings, device](docs/images/app_screens.png)
 
-The Android app (`GATE-app-vX.Y.Z.apk` in the release) finds GATE over BLE while it is awake, pairs with the PIN and mirrors the web interface: live data, control, settings, device information with live log, and the firmware update over BLE. Source and build instructions in [app/](app), more screenshots in [docs/images/app/](docs/images/app).
+The Android app (`GATE-app-vX.Y.Z.apk` in the release) finds GATE over BLE while it is awake, pairs with the PIN and shows live data, control, settings, the live log, device information and the firmware update over BLE. Source and build instructions in [app/](app), more screenshots in [docs/images/app/](docs/images/app).
 
 ## Installation
 
@@ -102,9 +101,9 @@ Step by step guide: **[docs/installation.md](docs/installation.md)**
 
 1. Flash `GATE_vX.Y.Z_full.bin` once over USB, directly in the browser with the [Espressif web flasher](https://espressif.github.io/esptool-js/) (Chrome or Edge, address `0x0`) or with esptool.
 2. Install `GATE-app-vX.Y.Z.apk` on the phone and pair with the PIN `123456`.
-3. Set the admin number, SIM PIN, a new Wi-Fi password and a new BLE PIN in the app.
+3. Set the admin number, SIM PIN and a new BLE PIN in the app.
 4. Wire `BAT` to the battery through an **inline fuse**, `IGN` to a line that is live with the ignition on.
-5. Later updates: `GATE_vX.Y.Z.bin` from the app or the web page, no cable needed.
+5. Later updates: `GATE_vX.Y.Z.bin` from the app, no cable needed.
 
 ## Roadmap
 

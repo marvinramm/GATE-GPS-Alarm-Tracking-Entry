@@ -33,7 +33,7 @@ Designed in Autodesk Fusion Electronics. 2 layers, about 44 × 78 mm, all SMD pa
 
 **Vibration sensor.** S1 is a small SMD shock switch that closes briefly on movement. 100k pull-up to 3.3 V, so a shock pulls GPIO 33 low. It is the wake-up source for the theft alarm and costs no current while the bike is parked.
 
-**Temperature and humidity.** SHT31-DIS on I2C (GPIO 21 / 22, address 0x44). Not needed for the use case and removed in rev 2.
+**Temperature and humidity.** SHT31-DIS on I2C (GPIO 21 / 22, address 0x44). Not needed for the use case, unused since firmware 3.1 and removed in rev 2.
 
 **Buzzer.** CMI-9705 magnetic buzzer with integrated driver (80 dB) at 5 V, switched by Q4 from GPIO 23. Removed in rev 2.
 

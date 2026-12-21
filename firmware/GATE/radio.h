@@ -1,4 +1,4 @@
-// radio.h: Wi-Fi access point with web interface, BLE for the app.
+// radio.h: BLE for the app (status, commands, settings, log, update).
 // Everything here runs on core 0. Core 1 belongs to the main loop and
 // the door remote task.
 #pragma once
@@ -6,11 +6,7 @@
 
 void radioInit();               // background task on core 0
 void radioStopAll();            // before deep sleep
-bool radioHasClients();         // a phone is connected (Wi-Fi or BLE)
-
-void wifiStart();
-void wifiStop();
-bool wifiActive();
+bool radioHasClients();         // a phone is connected over BLE
 
 void bleStart();
 void bleStop();

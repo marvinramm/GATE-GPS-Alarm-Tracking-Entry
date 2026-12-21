@@ -15,16 +15,16 @@
  *  CORES
  *    core 1  this loop: modem, GNSS, SMS, alarm logic
  *            plus the door remote task at high priority
- *    core 0  Wi-Fi, web server, BLE, sensors (radio.cpp)
- *    No Wi-Fi or BLE activity can delay or stretch a remote button press.
+ *    core 0  BLE, battery sampling (radio.cpp)
+ *    No BLE activity can delay or stretch a remote button press.
  *
  *  FILES
  *    config.h    defaults, pins, limits        state.*    shared values
- *    io.*        inputs, buzzer, door remote   sensors.*  battery, SHT31
+ *    io.*        inputs, buzzer, door remote   sensors.*  battery
  *    modem.*     AT, SMS, outbox, GNSS         power.*    sleep, battery latch
- *    commands.*  SMS, app and web commands     radio.*    Wi-Fi, web, BLE
+ *    commands.*  SMS and app commands     radio.*    BLE
  *    ota.*       firmware update               settings.* flash settings
- *    pages.h     web pages                     log.*      console and log ring
+ *    log.*       console and log ring
  * ============================================================ */
 
 #include "config.h"
@@ -75,7 +75,7 @@ static bool confirmVibration()
 // ============================================================
 //  wake-up routines
 // ============================================================
-// Ignition on: door remote, Wi-Fi and BLE first, they are instant. The
+// Ignition on: door remote and BLE first, they are instant. The
 // modem takes half a minute and must not hold them up.
 static void startActive()
 {
@@ -84,7 +84,6 @@ static void startActive()
   ignOnSince = millis();
   rtcVibLoop = 0;
   if (cfg.gateAuto) gateAutoStart("ignition on");
-  if (cfg.wifiOnIgn) wifiStart();
   bleStart();
   if (rtcAlarmMode) {
     rtcAlarmMode = false;

@@ -4,13 +4,13 @@
 #include <vector>
 
 struct Settings {
-  String   admin, simPin, wifiSsid, wifiPass;
+  String   admin, simPin;
   uint32_t blePin;
   uint32_t checkMin, covRetryH;
   uint8_t  vibEvents;
   uint32_t entryDelayS, armDelayMin, alarmSmsMin, alarmQuietMin;
   float    battLow, battCrit;
-  bool     gateAuto, wifiOnIgn;
+  bool     gateAuto;
 };
 extern Settings cfg;
 
@@ -19,7 +19,7 @@ typedef std::vector<std::pair<String, String>> KVList;
 void   settingsLoad();
 void   settingsSave();
 void   settingsFactoryReset();
-// Applies key/value pairs (as sent by the app or the web form). Returns a
+// Applies key/value pairs (as sent by the app). Returns a
 // short message, ok is false when a value was rejected. Must run on core 1.
 String settingsApply(const KVList &kv, bool &ok);
 String settingsJson();

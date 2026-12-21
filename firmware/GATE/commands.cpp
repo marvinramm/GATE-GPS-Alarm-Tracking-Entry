@@ -43,7 +43,7 @@ static bool runInstant(const String &c, CmdSrc src)
 {
   if (c == "GATE" || c == "DOOR") { gatePress(1);  reply(c, src, true, "door pulse sent"); return true; }
   if (c == "SW2")                 { gatePress(2);  reply(c, src, true, "button 2 sent"); return true; }
-  if (c == "GATE AUTO")           { gateAutoStart("app or web"); reply(c, src, true, "door remote repeating"); return true; }
+  if (c == "GATE AUTO")           { gateAutoStart("app"); reply(c, src, true, "door remote repeating"); return true; }
   if (c == "GATE STOP")           { gateAutoStop(); reply(c, src, true, "door remote stopped"); return true; }
   if (c == "BUZZER" || c == "BEEP") { buzzerOn(2000); reply(c, src, true, "buzzer 2 s"); return true; }
   return false;
@@ -99,7 +99,6 @@ String statusText()
   s += "Batt " + String((float)vbat, 2) + " V";
   if (rtcLowBatt) s += " LOW (latched)";
   s += "\n";
-  if (sht31Ok && !isnan(temperature)) s += String((float)temperature, 1) + " C | " + String((float)humidity, 0) + " % RH\n";
   s += "Net " + String(netRssi == 99 ? String("?") : String(-113 + 2 * netRssi) + " dBm") + " " + netOperator + "\n";
   s += "Credit " + balanceString() + "\n";
   s += "GNSS " + String(gnssActive ? (lastFix.valid && !lastFix.fromRtc ? String(lastFix.sats) + " sat" : String("no fix")) : String("off"));
@@ -117,7 +116,7 @@ String alarmText()
 static String helpText()
 {
   return "GATE commands\nLOC | STATUS\nTRACK <min> / TRACK OFF\nGPS ON / OFF\nALARM ON / OFF\n"
-         "GATE | SW2 | BUZZER\nWIFI ON / OFF\nBALANCE | SLEEP | REBOOT";
+         "GATE | SW2 | BUZZER\nBALANCE | SLEEP | REBOOT";
 }
 
 // ---- the command set, core 1 ----
@@ -159,8 +158,6 @@ static String execute(const String &c, bool &ok, CmdSrc src, const String &from)
     ok = sendSms(cfg.admin, statusText());
     return ok ? "status sent by SMS" : "SMS failed";
   }
-  if (c == "WIFI ON")  { wifiStart(); return "Wi-Fi on: " + cfg.wifiSsid + " http://192.168.4.1"; }
-  if (c == "WIFI OFF") { wifiStop(); return "Wi-Fi off"; }
   if (c == "LOWBATT RESET")  { rtcLowBatt = false; rtcLowBattRecheck = false; return "low battery latch cleared"; }
   if (c == "COVERAGE RESET") { rtcCovBad = false; rtcNoNetCount = 0; return "coverage state cleared"; }
   if (c == "BLE FORGET")     { bleForgetAll(); return "all paired phones removed"; }
@@ -225,7 +222,7 @@ void handleSmsCommand(const String &from, const String &body)
   sendSms(from, r);
 }
 
-// ---- JSON for the app and the web interface (core 0, cached values only) ----
+// ---- JSON for the app (core 0, cached values only) ----
 String statusJson()
 {
   bool fix = lastFix.valid && !lastFix.fromRtc;
@@ -237,8 +234,6 @@ String statusJson()
   j += ",\"lat\":" + String(lastFix.lat, 6);
   j += ",\"lon\":" + String(lastFix.lon, 6);
   j += ",\"hdop\":" + String(lastFix.hdop, 1);
-  j += ",\"temp\":" + (sht31Ok && !isnan(temperature) ? String((float)temperature, 1) : String("null"));
-  j += ",\"hum\":" + (sht31Ok && !isnan(humidity) ? String((float)humidity, 1) : String("null"));
   j += ",\"batt\":" + String((float)vbat, 2);
   j += ",\"battLow\":" + String(cfg.battLow, 1);
   j += ",\"battCrit\":" + String(cfg.battCrit, 1);
@@ -251,7 +246,6 @@ String statusJson()
   j += ",\"cov\":\"" + String(rtcCovBad ? "bad" : "ok") + "\"";
   j += ",\"lowBatt\":" + String(rtcLowBatt ? "true" : "false");
   j += ",\"outbox\":" + String(outboxCount());
-  j += ",\"wifi\":" + String(wifiActive() ? "true" : "false");
   j += ",\"up\":" + String(millis() / 1000);
   j += ",\"boot\":" + String(rtcBootCount);
   j += ",\"vib\":" + String(vibEvents);
@@ -269,7 +263,6 @@ String infoJson()
   j += ",\"heap\":" + String(ESP.getFreeHeap() / 1024);
   j += ",\"sketch\":" + String(ESP.getSketchSize() / 1024);
   j += ",\"free\":" + String(ESP.getFreeSketchSpace() / 1024);
-  j += ",\"sht31\":" + String(sht31Ok ? "true" : "false");
   j += ",\"wkTimer\":" + String(rtcWakeTimer);
   j += ",\"wkMotion\":" + String(rtcWakeMotion);
   j += ",\"wkIgn\":" + String(rtcWakeIgnition);

@@ -21,6 +21,16 @@ device information with live log and firmware update over BLE.
 
 ## Firmware
 
+### 3.1.0
+
+- **Wi-Fi removed completely**: no access point, no web interface. Everything works over BLE with the app,
+  including the firmware update. Less code (1.31 MB instead of 1.93 MB), less attack surface, less current
+  while the ignition is on.
+- Settings `ssid`, `wpass`, `wifiign` and the SMS commands `WIFI ON` / `WIFI OFF` are gone.
+- **Temperature and humidity sensor (SHT31) no longer used**, also on rev 1 boards. STATUS keys `temp` / `hum`
+  and INFO key `sht31` are gone. The I2C pins stay unused.
+- Same partition table as 3.0.x: update from 3.0.1 over the app.
+
 ### 3.0.1
 
 - **BLE fix:** the characteristics RESPONSE, LOG and OTA_CONTROL were missing. The BLE library of core 4.0 silently

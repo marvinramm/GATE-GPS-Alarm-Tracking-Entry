@@ -15,7 +15,7 @@ bool buzzerActive();
 
 // ---- door remote ----
 // Runs in its own task on core 1 with a priority far above everything
-// else on that core. Wi-Fi, BLE and the web server all live on core 0,
+// else on that core. BLE lives on core 0,
 // so neither a connection nor an upload can delay or stretch a press.
 void gateInit();
 void gateAutoStart(const char *why);   // repeat 1 s press / 3 s pause

@@ -50,8 +50,6 @@ extern volatile uint32_t ignOnSince;     // millis, 0 while off
 extern bool     wokeByVib, wokeByIgn;
 
 extern volatile float vbat;
-extern volatile float temperature, humidity;   // NAN without sensor
-extern bool     sht31Ok;
 
 extern uint32_t trackInterval, trackLast;
 extern String   trackTarget;

@@ -73,11 +73,8 @@ GATE only has Bluetooth while it is awake. On the bench it is awake for the firs
 3. Open **Settings** and set at least:
    - **Admin number**: your mobile number in international format (`+49…`). Only this number can send SMS commands, and all messages go to it.
    - **SIM PIN**: the PIN of the SIM, or leave it empty if the PIN is disabled on the card. GATE tries the PIN only once per start, so a wrong PIN never locks the SIM.
-   - **Wi-Fi password**: a new one, at least 8 characters.
    - **BLE PIN**: a new 6 digit PIN. It takes effect after a restart (Control → Restart). Your phone stays paired.
 4. Save. Insert the SIM (power off), mount the T-Call back on the GATE board.
-
-Without the app, the same settings are on the web page: connect the phone to the Wi-Fi **GATE-Ninja** (password `change-me`) and open **http://192.168.4.1** → Settings.
 
 Test from the phone: send the SMS `STATUS` to the number of the SIM in GATE. The answer comes within a minute while GATE is awake, otherwise with the next wake-up.
 
@@ -99,8 +96,7 @@ After installation, turn the key: the door remote starts, the app connects, and 
 
 Use **`GATE_vX.Y.Z.bin`** (without `_full`) for all updates from firmware 3.0 on. Turn the key so GATE is awake.
 
-- **App:** Device → Firmware update → pick the file → Start. Keep the phone close to the bike. Over Bluetooth it takes a few minutes.
-- **Web page:** connect to the GATE Wi-Fi, open `http://192.168.4.1` → Settings → Firmware update. Much faster than Bluetooth.
+In the app: **Device → Firmware update** → pick the file → Start. Keep the phone close to the bike, over Bluetooth it takes a few minutes.
 
 GATE checks the file and restarts with the new firmware. A wrong or broken file is refused and the old firmware stays active. The door remote keeps working during the update. Settings are kept.
 

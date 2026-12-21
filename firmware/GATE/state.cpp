@@ -34,8 +34,6 @@ volatile uint32_t ignOnSince = 0;
 bool     wokeByVib = false, wokeByIgn = false;
 
 volatile float vbat = 0;
-volatile float temperature = NAN, humidity = NAN;
-bool     sht31Ok = false;
 
 uint32_t trackInterval = 0, trackLast = 0;
 String   trackTarget;

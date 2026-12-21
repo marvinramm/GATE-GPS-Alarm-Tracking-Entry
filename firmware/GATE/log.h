@@ -1,4 +1,4 @@
-// log.h: serial console plus a ring buffer for the web interface and the app
+// log.h: serial console plus a ring buffer for the app
 #pragma once
 #include <Arduino.h>
 
