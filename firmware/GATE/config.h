@@ -8,7 +8,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define FW_VERSION  "3.2.0"
+#define FW_VERSION  "3.2.1"
 #define HW_REVISION "rev 1"
 
 // ---- defaults, change before the first flash ----

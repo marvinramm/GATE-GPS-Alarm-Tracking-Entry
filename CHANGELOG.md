@@ -9,6 +9,11 @@ ignition and battery sensing, shock sensor, SHT31, buzzer and a built-in 868.3 M
 
 ## App
 
+### 1.2.1
+
+- First release built and signed by GitHub Actions (same key as before, installs over 1.2.0).
+- Phones only (ARM 32 and 64 bit): the APK is 32 MB instead of 50 MB.
+
 ### 1.2.0
 
 - **New languages**: French, Spanish, Italian, Dutch and Polish, next to English and German.
@@ -39,6 +44,11 @@ First version of the Android app: BLE scan for `GATE_<serial>`, pairing with PIN
 device information with live log and firmware update over BLE.
 
 ## Firmware
+
+### 3.2.1
+
+- No functional change to 3.2.0. First release built by GitHub Actions (ESP32 core 4.0.0).
+- Hardware docs: measured standby current, shock switch rework (100 nF) and the rev 2 plans.
 
 ### 3.2.0
 
