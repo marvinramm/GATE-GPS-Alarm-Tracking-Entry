@@ -8,7 +8,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define FW_VERSION  "3.1.0"
+#define FW_VERSION  "3.1.1"
 #define HW_REVISION "rev 1"
 
 // ---- defaults, change before the first flash ----
@@ -40,6 +40,7 @@ static const uint32_t SUPPLY_SETTLE_MS   = 500;
 static const uint32_t COLD_FIRST_MIN     = 2;      // short first sleep after a cold start
 
 static const uint32_t VIB_WINDOW_MS         = 10000;
+static const uint32_t VIB_DEAD_US           = 15000; // contact bounce inside this counts as one edge
 static const uint32_t VIB_QUIET_MS          = 1500;
 static const uint32_t VIB_SETTLE_TIMEOUT_MS = 8000;
 static const uint8_t  VIB_LOOP_LIMIT        = 5;   // wake-ups in a row before motion is muted

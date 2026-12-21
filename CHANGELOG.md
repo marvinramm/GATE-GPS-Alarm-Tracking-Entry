@@ -21,6 +21,12 @@ device information with live log and firmware update over BLE.
 
 ## Firmware
 
+### 3.1.1
+
+- **Shock sensor counted by interrupt.** The switch closes for a few milliseconds only, polling every 20 ms missed
+  most shocks. Every edge is now counted (bounce within 15 ms counts once), and the shock that woke GATE counts as
+  the first one. With the ignition on, shocks appear in the log as `VIB shock, total n`.
+
 ### 3.1.0
 
 - **Wi-Fi removed completely**: no access point, no web interface. Everything works over BLE with the app,

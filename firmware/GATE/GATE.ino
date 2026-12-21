@@ -59,13 +59,12 @@ static bool confirmVibration()
 {
   logVib("motion, watching for " + String(VIB_WINDOW_MS / 1000) + " s");
   uint32_t t0 = millis();
-  uint8_t events = 0;
-  bool last = readVibration();
+  uint32_t base = vibEdges();
+  uint32_t events = 1;                         // the shock that woke GATE
   while (millis() - t0 < VIB_WINDOW_MS) {
     if (readIgnition()) return false;
-    bool now = readVibration();
-    if (now != last && ++events >= cfg.vibEvents) { logWarn("motion confirmed"); return true; }
-    last = now;
+    events = 1 + (vibEdges() - base);
+    if (events >= cfg.vibEvents) { logWarn("motion confirmed, " + String(events) + " shocks"); return true; }
     delay(20);
   }
   logInfo("only " + String(events) + " edge(s), no alarm");
@@ -258,10 +257,15 @@ void loop()
   if (pendingSmsCount()) processPendingSms(60000);
 
   // ---- shocks ----
-  bool v = readVibration();
-  if (v != vibrationNow) {
-    vibrationNow = v;
-    vibEvents = vibEvents + 1;
+  static uint32_t vibSeen = 0;
+  uint32_t e = vibEdges();
+  vibrationNow = readVibration();
+  if (e != vibSeen) {
+    uint32_t n = e - vibSeen;
+    vibSeen = e;
+    vibEvents = vibEvents + n;
+    static uint32_t lastVibLog = 0;
+    if (millis() - lastVibLog > 2000) { lastVibLog = millis(); logVib("shock, total " + String((uint32_t)vibEvents)); }
     if (rtcAlarmMode) rtcAlarmMotionMin = totalMin();
   }
 

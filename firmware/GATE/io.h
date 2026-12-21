@@ -5,6 +5,9 @@
 void ioInit();                 // safe output levels, first thing after reset
 bool readIgnition();           // debounced
 bool readVibration();          // true while the shock contact is closed
+void vibIrqStart();            // count every shock edge by interrupt
+void vibIrqStop();             // before deep sleep (RTC takes the pin)
+uint32_t vibEdges();           // edges counted since boot
 bool ignitionInterrupt();      // true once when the key is turned during a wait
 void pinSelfTest();
 

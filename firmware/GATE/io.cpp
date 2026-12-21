@@ -16,6 +16,35 @@ bool readIgnition()
 
 bool readVibration() { return digitalRead(VIBRATION_PIN) == LOW; }
 
+// The shock switch closes for a few milliseconds only, polling misses most
+// of it. Every edge is counted in an interrupt, contact bounce inside
+// VIB_DEAD_US counts once.
+static volatile uint32_t vibCount = 0;
+static volatile uint32_t vibLastUs = 0;
+static bool vibIrqOn = false;
+
+static void IRAM_ATTR vibIsr()
+{
+  uint32_t now = micros();
+  if (now - vibLastUs >= VIB_DEAD_US) { vibCount = vibCount + 1; vibLastUs = now; }
+}
+
+void vibIrqStart()
+{
+  if (vibIrqOn) return;
+  attachInterrupt(digitalPinToInterrupt(VIBRATION_PIN), vibIsr, CHANGE);
+  vibIrqOn = true;
+}
+
+void vibIrqStop()
+{
+  if (!vibIrqOn) return;
+  detachInterrupt(digitalPinToInterrupt(VIBRATION_PIN));
+  vibIrqOn = false;
+}
+
+uint32_t vibEdges() { return vibCount; }
+
 bool ignitionInterrupt()
 {
   if (ignitionOn) return false;

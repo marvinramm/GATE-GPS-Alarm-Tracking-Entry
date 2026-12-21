@@ -23,6 +23,7 @@ void powerPinsAfterWake()
   pinMode(IGNITION_PIN, INPUT);
   pinMode(VIBRATION_PIN, INPUT);
   gpio_set_pull_mode((gpio_num_t)VIBRATION_PIN, GPIO_PULLUP_ONLY);
+  vibIrqStart();
   gpio_set_pull_mode((gpio_num_t)IGNITION_PIN, IGNITION_EXT_DIVIDER ? GPIO_FLOATING : GPIO_PULLDOWN_ONLY);
 }
 
@@ -123,6 +124,7 @@ void goToSleep(uint32_t minutes)
   modemEnd();
   digitalWrite(BOARD_LED_PIN, LOW);
 
+  vibIrqStop();
   armRtcPulls();
   armMotionWake();
   bool ignArmed = false;
