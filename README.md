@@ -19,7 +19,7 @@ Developed by **Marvin Ramm**, designed for the Kawasaki Ninja 400. This is the *
 - **Battery monitoring:** 12 V measurement over a high impedance divider, warnings at 11.8 V and 11.2 V by SMS, cranking dips are filtered out.
 - **Low standby current:** ESP32 in deep sleep, modem completely off, roughly 0.3 mA while parked. Short wake-ups every 90 min for the SMS inbox, longer pauses without coverage.
 - **Automotive input:** ideal diode reverse polarity protection (LM74700-Q1), 1500 W TVS diodes, 36 V capable 5 V power module, ESD protected inputs.
-- **Loud buzzer** (80 dB), **switched output** for accessories like a wireless phone charger, **temperature and humidity sensor** (rev 1 only).
+- **Switched output** for accessories like a wireless phone charger, plus a **loud buzzer** (80 dB) and a **temperature and humidity sensor** (both rev 1 only).
 - **Web interface** over its own Wi-Fi access point with live data, settings and firmware update.
 
 ## How it works
@@ -88,6 +88,7 @@ Details, all SMS commands and the settings are in [docs/firmware.md](docs/firmwa
 **Rev 2 hardware**
 
 - [ ] Remove the temperature and humidity sensor (SHT31) and its pull-ups.
+- [ ] Remove the buzzer (LS1) and its driver MOSFET (Q4).
 - [ ] Switchable supply for the remote board: lower standby current and a power cycle for its factory reset.
 - [ ] Read back the LED of the remote, so the firmware knows whether a learning sequence worked.
 - [ ] Teach the remote from GATE: the board plays the button combinations that put the transmitter into its learning mode, the original remote is held next to it, done. Concept in [docs/remote-learning.md](docs/remote-learning.md).

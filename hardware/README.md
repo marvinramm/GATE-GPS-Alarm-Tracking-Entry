@@ -35,7 +35,7 @@ Designed in Autodesk Fusion Electronics. 2 layers, about 44 × 78 mm, all SMD pa
 
 **Temperature and humidity.** SHT31-DIS on I2C (GPIO 21 / 22, address 0x44). Not needed for the use case and removed in rev 2.
 
-**Buzzer.** CMI-9705 magnetic buzzer with integrated driver (80 dB) at 5 V, switched by Q4 from GPIO 23.
+**Buzzer.** CMI-9705 magnetic buzzer with integrated driver (80 dB) at 5 V, switched by Q4 from GPIO 23. Removed in rev 2.
 
 **868.3 MHz remote.** The board of a ZANPIERO Hörmann compatible remote ([Amazon B0CPSMX7QT](https://www.amazon.de/dp/B0CPSMX7QT)) is taken out of its housing and soldered onto the U1 pads. Its two push buttons are bridged by the outputs of two CPC1017N solid state relays. The ESP32 drives the relay LEDs through 330 Ω from 3.3 V, so GPIO 18 / 19 LOW presses button 1 / 2. Galvanically isolated, silent, no mechanical relay, and the remote electronics never have to be analysed.
 
@@ -73,10 +73,10 @@ Machine readable version: [`pcb/bom.csv`](pcb/bom.csv). Main supplier is Mouser,
 | 1 | IC4 | T-Call-A7670E V1.0 (with GNSS) | LILYGO |  | ESP32-WROVER-E + SIMCom A7670E LTE Cat-1 + GNSS, plugged in via pin headers |
 | 1 | IC5 | SRV05-4MR6T1G | onsemi | [863-SRV05-4MR6T1G](https://www.mouser.de/ProductDetail/863-SRV05-4MR6T1G) | ESD protection for the ignition and battery sense inputs |
 | 3 | J1, J2, J3 | 1711026 | Phoenix Contact | [651-1711026](https://www.mouser.de/ProductDetail/651-1711026) | PCB terminal block 2 pos, 24 A (BAT, IGN, OUT) |
-| 1 | LS1 | CMI-9705-0580-SMT-TR | Same Sky | [490-CMI97050580SMTTR](https://www.mouser.de/ProductDetail/490-CMI97050580SMTTR) | Magnetic buzzer with driver, 5 V, 80 dB |
+| 1 | LS1 | CMI-9705-0580-SMT-TR | Same Sky | [490-CMI97050580SMTTR](https://www.mouser.de/ProductDetail/490-CMI97050580SMTTR) | Magnetic buzzer with driver, 5 V, 80 dB (removed in rev 2) |
 | 2 | Q1, Q2 | CPC1017N | Littelfuse (IXYS) | [849-CPC1017N](https://www.mouser.de/ProductDetail/849-CPC1017N) | Solid state relay 60 V / 100 mA, presses the remote buttons |
 | 1 | Q3 | STS7NF60L | STMicroelectronics | [511-STS7NF60L](https://www.mouser.de/ProductDetail/511-STS7NF60L) | N-MOSFET 60 V / 7.5 A, ideal diode pass element |
-| 1 | Q4 | SI2302DDS-T1-GE3 | Vishay | [78-SI2302DDS-T1-GE3](https://www.mouser.de/ProductDetail/78-SI2302DDS-T1-GE3) | N-MOSFET 20 V, buzzer driver |
+| 1 | Q4 | SI2302DDS-T1-GE3 | Vishay | [78-SI2302DDS-T1-GE3](https://www.mouser.de/ProductDetail/78-SI2302DDS-T1-GE3) | N-MOSFET 20 V, buzzer driver (removed in rev 2) |
 | 2 | R1, R2 | 330 | generic |  | SSR LED current, 1 % |
 | 1 | R3 | 1k | generic |  | MOSFET gate series resistor, 1 % |
 | 3 | R4, R5, R11 | 100k | generic |  | Vibration pull-up, gate pull-down, battery divider low side, 1 % |
@@ -105,6 +105,6 @@ The housing in [`enclosure/`](enclosure) is made for the Kawasaki Ninja 400. Two
 
 - The remote is permanently powered from the 5 V rail. It cannot be power cycled by the ESP32, which the factory reset of the remote needs, and its quiescent current adds to the standby budget.
 - The remote LED is not read back, so the firmware cannot tell whether a learning sequence succeeded.
-- The SHT31 has no real use in the housing.
+- The SHT31 and the buzzer have no real use and are dropped in rev 2.
 
 See the [roadmap](../README.md#roadmap) for rev 2.
