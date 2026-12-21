@@ -93,7 +93,7 @@ Operation, the low battery and coverage logic, SMS commands and settings: [docs/
 
 ![GATE app: status, control, settings, device](docs/images/app_screens.png)
 
-The Android app (`GATE-app-vX.Y.Z.apk` in the release) finds GATE over BLE while it is awake, pairs with the PIN and shows live data, control, settings, the live log, device information and the firmware update over BLE. Source and build instructions in [app/](app), more screenshots in [docs/images/app/](docs/images/app).
+The Android app (`GATE-app-vX.Y.Z.apk` in the release) finds GATE over BLE while it is awake, pairs with the PIN and shows live data, control, settings, the live log, device information and the firmware update over BLE. Source and build instructions in [app/](app), more screenshots in [docs/images/app/](docs/images/app). Languages: English, German, French, Spanish, Italian, Dutch and Polish, following the phone or chosen in the app.
 
 ## Installation
 
