@@ -190,5 +190,7 @@
   "logCopied": "Protokoll in die Zwischenablage kopiert",
   "logShare": "Teilen",
   "logShareSubject": "GATE Protokoll",
-  "logNoMatch": "Keine Zeilen für diesen Filter"
+  "logNoMatch": "Keine Zeilen für diesen Filter",
+  "appLanguage": "App Sprache",
+  "languageSystem": "Systemsprache"
 }

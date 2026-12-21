@@ -644,4 +644,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logNoMatch => 'No lines for this filter';
+
+  @override
+  String get appLanguage => 'App language';
+
+  @override
+  String get languageSystem => 'System default';
 }

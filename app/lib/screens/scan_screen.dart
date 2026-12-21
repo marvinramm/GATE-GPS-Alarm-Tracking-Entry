@@ -7,6 +7,7 @@ import '../ble/gate_ble.dart';
 import '../ble/protocol.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/language.dart';
 
 /// Lists GATE devices nearby and connects. Reconnects to the last device as
 /// soon as it shows up in the scan.
@@ -141,6 +142,7 @@ class _ScanScreenState extends State<ScanScreen> {
                     onPressed: _scan,
                   ),
           ),
+          const LanguageButton(),
         ],
       ),
       body: ListView(

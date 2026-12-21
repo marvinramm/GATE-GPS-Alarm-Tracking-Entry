@@ -652,4 +652,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logNoMatch => 'Keine Zeilen für diesen Filter';
+
+  @override
+  String get appLanguage => 'App Sprache';
+
+  @override
+  String get languageSystem => 'Systemsprache';
 }

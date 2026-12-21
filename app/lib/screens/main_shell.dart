@@ -6,6 +6,7 @@ import '../ble/device_store.dart';
 import '../ble/gate_ble.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/language.dart';
 import '../widgets/wake.dart';
 import 'control_page.dart';
 import 'device_page.dart';
@@ -105,6 +106,7 @@ class _MainShellState extends State<MainShell> {
               ],
             ),
             actions: [
+              const LanguageButton(),
               IconButton(
                 key: const Key('wakeToggle'),
                 tooltip: l.keepScreenOn,

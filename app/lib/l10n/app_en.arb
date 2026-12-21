@@ -353,5 +353,10 @@
   "logCopied": "Log copied to the clipboard",
   "logShare": "Share",
   "logShareSubject": "GATE log",
-  "logNoMatch": "No lines for this filter"
+  "logNoMatch": "No lines for this filter",
+  "appLanguage": "App language",
+  "@appLanguage": {
+    "description": "Title of the language picker, app local setting"
+  },
+  "languageSystem": "System default"
 }

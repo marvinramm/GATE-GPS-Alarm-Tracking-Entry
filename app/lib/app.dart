@@ -9,9 +9,10 @@ import 'screens/main_shell.dart';
 import 'screens/pairing_screen.dart';
 import 'screens/scan_screen.dart';
 import 'theme.dart';
+import 'widgets/language.dart';
 import 'widgets/wake.dart';
 
-class GateApp extends StatelessWidget {
+class GateApp extends StatefulWidget {
   const GateApp({
     super.key,
     required this.ble,
@@ -28,25 +29,51 @@ class GateApp extends StatelessWidget {
   /// Reconnect to the last device on start.
   final bool autoConnect;
 
-  /// Fixed locale for tests, null follows the device.
+  /// Fixed locale for tests, null follows the device. A language picked in
+  /// the app wins over it.
   final Locale? locale;
 
   @override
+  State<GateApp> createState() => _GateAppState();
+}
+
+class _GateAppState extends State<GateApp> {
+  late final LanguageController _language = LanguageController(widget.store);
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_language.load());
+  }
+
+  @override
+  void dispose() {
+    _language.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'GATE',
-      debugShowCheckedModeBanner: false,
-      theme: buildGateTheme(),
-      darkTheme: buildGateTheme(),
-      themeMode: ThemeMode.dark,
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: RootPage(
-        ble: ble,
-        store: store,
-        wake: wake,
-        autoConnect: autoConnect,
+    return LanguageScope(
+      controller: _language,
+      child: ValueListenableBuilder<String?>(
+        valueListenable: _language,
+        builder: (context, code, _) => MaterialApp(
+          title: 'GATE',
+          debugShowCheckedModeBanner: false,
+          theme: buildGateTheme(),
+          darkTheme: buildGateTheme(),
+          themeMode: ThemeMode.dark,
+          locale: code != null ? Locale(code) : widget.locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: RootPage(
+            ble: widget.ble,
+            store: widget.store,
+            wake: widget.wake,
+            autoConnect: widget.autoConnect,
+          ),
+        ),
       ),
     );
   }

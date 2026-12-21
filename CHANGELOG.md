@@ -9,6 +9,13 @@ ignition and battery sensing, shock sensor, SHT31, buzzer and a built-in 868.3 M
 
 ## App
 
+### 1.2.0
+
+- **New languages**: French, Spanish, Italian, Dutch and Polish, next to English and German.
+- **Language picker**: translate icon in the app bar of the scan screen and of the connected pages. Choose the system
+  language (default) or one of the seven languages, shown in its own name. The choice is stored on the phone and
+  applies at once, no connected GATE needed.
+
 ### 1.1.1
 
 - Firmware update over BLE failed with "data longer than allowed (514 > 512)". Chunks are now limited to 512 bytes,

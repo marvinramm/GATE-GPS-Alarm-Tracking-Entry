@@ -220,6 +220,41 @@ void main() {
     );
   });
 
+  testWidgets('language picker switches to French and persists', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(find.text('Find your GATE'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('languageButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('System default'), findsOneWidget);
+    expect(find.text('Français'), findsOneWidget);
+    expect(find.text('Polski'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('language_fr')));
+    await tester.pumpAndSettle();
+    expect(find.text('Trouver votre GATE'), findsOneWidget);
+    final p = await SharedPreferences.getInstance();
+    expect(p.getString('appLanguage'), 'fr');
+
+    await tester.tap(find.byKey(const Key('languageButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Langue du système'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('language_system')));
+    await tester.pumpAndSettle();
+    expect(find.text('Find your GATE'), findsOneWidget);
+    expect(p.getString('appLanguage'), isNull);
+  });
+
+  testWidgets('stored language applies on start and in the session', (
+    tester,
+  ) async {
+    final b = await pumpApp(tester, prefs: {'appLanguage': 'pl'});
+    expect(find.text('Znajdź swój GATE'), findsOneWidget);
+    await connectViaScan(tester, b);
+    expect(find.text('Sterowanie'), findsOneWidget);
+    expect(find.byKey(const Key('languageButton')), findsOneWidget);
+  });
+
   testWidgets('German locale', (tester) async {
     final b = await pumpApp(tester, locale: const Locale('de'));
     expect(find.text('GATE suchen'), findsOneWidget);

@@ -11,7 +11,7 @@ Android app for the GATE motorcycle tracker. It talks to the ESP32 over Bluetoot
 - **Settings**: form for all SETTINGS keys with the documented ranges, reads on open and writes only changed keys.
 - **Log**: live log of GATE in its own tab (last 500 lines), filter chips (all, errors, warnings, SMS, GNSS, BLE, motion), colours by severity, auto scroll with pause, copy, share and clear.
 - **Device**: INFO values and the firmware update over BLE with progress, speed and remaining time.
-- English and German, following the device language.
+- English, German, French, Spanish, Italian, Dutch and Polish. Follows the phone language by default, the translate icon in the app bar picks another one (stored on the phone, works without a connected GATE).
 
 ## Notes
 

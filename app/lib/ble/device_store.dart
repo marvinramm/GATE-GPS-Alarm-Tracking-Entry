@@ -5,6 +5,7 @@ class DeviceStore {
   static const _kId = 'lastDeviceId';
   static const _kName = 'lastDeviceName';
   static const _kAwake = 'keepScreenOn';
+  static const _kLang = 'appLanguage';
 
   Future<SharedPreferences> get _p => SharedPreferences.getInstance();
 
@@ -32,4 +33,19 @@ class DeviceStore {
 
   Future<void> setKeepScreenOn(bool on) async =>
       (await _p).setBool(_kAwake, on);
+
+  /// App language code ('fr', 'de', ...), null follows the system.
+  Future<String?> language() async {
+    final v = (await _p).getString(_kLang);
+    return v == null || v.isEmpty ? null : v;
+  }
+
+  Future<void> setLanguage(String? code) async {
+    final p = await _p;
+    if (code == null) {
+      await p.remove(_kLang);
+    } else {
+      await p.setString(_kLang, code);
+    }
+  }
 }
