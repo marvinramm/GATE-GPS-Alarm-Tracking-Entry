@@ -1,84 +1,96 @@
-# Firmware
+# Operation
 
-`firmware/GATE/GATE.ino` with the web pages in `pages.h`. Plain Arduino, no external libraries: the modem runs on AT commands, the sensor on raw `Wire`.
+How GATE behaves with firmware 3.x. Build and flashing: [firmware/README.md](../firmware/README.md). BLE details: [ble-protocol.md](ble-protocol.md).
 
-## Build and flash
-
-Arduino IDE with the ESP32 core:
-
-| Setting | Value |
-|---|---|
-| Board | ESP32 Dev Module |
-| PSRAM | Enabled |
-| Flash size | 4 MB |
-| Partition scheme | Default 4MB with spiffs (needs two app slots for the web update) |
-| Upload speed | 115200 |
-
-Before the first install, set the defaults at the top of `GATE.ino`:
-
-| Constant | Meaning |
-|---|---|
-| `DEF_ADMIN_NUMBER` | your phone number. Only this number may send commands |
-| `DEF_SIM_PIN` | SIM PIN, or empty if the PIN is disabled |
-| `DEF_WIFI_SSID` / `DEF_WIFI_PASS` | access point of the web interface, password with at least 8 characters |
-| `VBAT_CAL` / `VBAT_OFFSET` | trim of the battery reading against a multimeter |
-| `VIB_MIN_EVENTS` | sensitivity of the shock sensor |
-| `BAL_USSD` | USSD code for the prepaid balance (operator specific) |
-
-These are defaults only. Everything can be changed later in the web interface and is stored in flash.
-
-Later updates go through the web interface: export the compiled binary (*Sketch → Export compiled binary*) and upload `GATE.ino.bin`. Never upload the merged, bootloader or partition images, the firmware rejects them.
-
-## Operating modes
+## States
 
 | State | Behaviour |
 |---|---|
-| Ignition on | stays awake, accepts SMS commands, starts the Wi-Fi access point and fires the garage door remote in a fixed rhythm (1 s press, at least 3 s pause) |
-| Ignition off | arming delay (default 15 min), then deep sleep at roughly 0.3 mA |
-| Shock detected | wakes up and watches the sensor for 10 s. Only `VIB_MIN_EVENTS` shocks inside that window count. A false alarm never powers up the modem |
-| Confirmed motion | entry delay (default 3 min) while modem and GNSS warm up. Turning the key cancels. Then an alarm SMS with a Google Maps link, repeated every 5 min until 15 min without motion (hard limit 4 h) |
-| Every 90 min | short wake-up, inbox check only |
-| No coverage | back to sleep after 45 s, after three failures the pause grows to 120 min (underground garages) |
+| Ignition on | awake. Door remote fires (1 s press, 3 s pause) until the key goes off. BLE advertises as `GATE_<serial>`, Wi-Fi access point starts (optional), modem registers and takes SMS commands, GNSS searches for a fix. |
+| Key off | arming delay (default 15 min), then deep sleep at roughly 0.3 mA. The modem is switched off completely. |
+| Shock while parked | wakes up and counts shocks for 10 s. A single bump goes back to sleep without powering the modem. Real movement starts the entry delay (default 3 min, turning the key cancels it), then the alarm SMS with a Google Maps link goes out and repeats every 5 min until the bike has been still for 15 min (hard limit 4 h). |
+| Timer while parked | every 90 min: inbox check, credit check, kept messages are sent. Skipped completely with a low battery, and only every 12 h with bad coverage. |
 
-The battery is checked on every wake-up. Below 11.8 V (warning) or 11.2 V (critical) an SMS goes out, readings during cranking are ignored.
+GATE stays awake while a phone is connected over BLE or Wi-Fi, and goes to sleep 20 s after the last connection ends (key off).
 
-The remote press is hard limited by a hardware timer. Holding a button of the transmitter for more than about 3 s puts it into its learning mode, so the firmware can never hold it that long by accident.
+## Low battery
+
+Measured on every wake-up while parked, never while the engine runs.
+
+1. Below the warning level (default 11.8 V, measured twice) GATE sends **one** SMS. Below the critical level (11.2 V) the same SMS says CRITICAL.
+2. From then on the board no longer wakes up on the timer. Only motion and the ignition wake it, both cost nothing while it sleeps. No inbox checks, no further warnings.
+3. After the next ride, GATE wakes up once 2 h after the key went off and measures the resting voltage. At 12.4 V or more the battery counts as charged and normal operation resumes. Otherwise it stays in the low battery state.
+
+`LOWBATT RESET` (app, web, SMS) clears the state by hand.
+
+## Coverage in the garage
+
+Trying to register without coverage costs about 45 s of modem time per attempt. GATE avoids that on its own:
+
+- **When the key goes off** the modem is still running from the ride. A failed registration or a signal of -103 dBm or weaker marks the parking spot as **bad coverage**.
+- **Two failed registrations in a row** while parked do the same.
+- With bad coverage the modem stays off while parked. The timer only wakes the board for a retry every 12 h (setting `covretry`, 0 = never).
+- Messages that should go out meanwhile (low battery, end of an alarm) are kept in the **outbox** (RTC memory, up to 4) and sent with the next successful registration, usually when the bike leaves the garage. They start with `(delayed)`.
+- **Alarm mode ignores all of this.** After a confirmed shock GATE always tries to report, because a moving bike may already be outside. Without coverage it retries after 5, 10, 20 and then every 30 min, as long as the alarm runs.
+- The state clears with the first successful registration, or with `COVERAGE RESET`.
+
+## App
+
+The Android app (see [app/](../app)) connects over BLE while GATE is awake. It shows the same as the web page: speed, satellites, battery, coverage and alarm state, controls for every command, all settings, device information, the live log and the firmware update.
+
+Pairing: the first connection asks for the 6 digit PIN (`DEF_BLE_PIN`, changeable in the settings). Only paired phones can read or control anything. `BLE FORGET` removes all paired phones.
+
+## Web interface
+
+With the ignition on GATE opens a Wi-Fi access point (`DEF_WIFI_SSID`). Connect the phone and open `http://192.168.4.1`. Pages: live data, control, log, settings with device information and firmware upload. The access point shuts down after 10 min without a client.
+
+## Firmware update
+
+Use `GATE_vX.Y.Z.bin` from the release, never the `_full` image.
+
+- **App:** Device → Firmware update, pick the file. Over BLE this takes a few minutes.
+- **Web:** Settings → Firmware update, pick the file. Over Wi-Fi it is much faster.
+
+GATE checks the image and restarts with it. A broken or wrong file is refused and the old firmware stays active. The door remote keeps working during the update.
 
 ## SMS commands
 
-Send to the number of the SIM in the board, case insensitive. Only the admin number is accepted.
+Send to the number of the SIM in GATE. Only the admin number is accepted, case does not matter.
 
 | Command | Action |
 |---|---|
 | `HELP` | list of commands |
-| `STATUS` | ignition, battery, temperature, humidity, signal, GNSS, prepaid balance, alarm state |
-| `LOC` | current position as a Google Maps link |
-| `TRACK <min>` / `TRACK OFF` | send the position every `<min>` minutes / stop |
-| `GPS ON` / `GPS OFF` | power the GNSS receiver up or down |
-| `ALARM ON` / `ALARM OFF` | theft tracking mode (stays awake and reports) / back to normal |
-| `GATE` | one garage door pulse |
-| `SW2` | press the second remote button |
-| `BUZZER` | short beep |
-| `WIFI ON` / `WIFI OFF` | start or stop the web interface |
-| `BALANCE` | query the prepaid credit over USSD |
-| `SLEEP` | deep sleep now |
-| `REBOOT` | restart |
+| `STATUS` | ignition, battery, temperature, signal, credit, GNSS, BLE name |
+| `LOC` | position as a Google Maps link |
+| `TRACK <min>` / `TRACK OFF` | position every `<min>` minutes / stop |
+| `GPS ON` / `GPS OFF` | GNSS receiver |
+| `ALARM ON` / `ALARM OFF` | start / stop the theft alarm |
+| `GATE`, `SW2` | press remote button 1 / 2 |
+| `BUZZER` | 2 s beep |
+| `WIFI ON` / `WIFI OFF` | access point |
+| `BALANCE` | prepaid credit |
+| `LOWBATT RESET`, `COVERAGE RESET` | clear the low battery or coverage state |
+| `SLEEP`, `REBOOT` | deep sleep now / restart |
 
-## Web interface
+The app and the web page have additionally `GATE AUTO` / `GATE STOP`, `LOCATE`, `MODEM ON`, `TESTSMS`, `BLE FORGET` and `FACTORY`.
 
-With the ignition on the board opens a Wi-Fi access point. Connect the phone and open `http://192.168.4.1`.
+## Settings
 
-- **Home:** speed, temperature, humidity, satellites, battery voltage, link to Maps
-- **Settings:** admin number, SIM PIN, Wi-Fi, alarm sensitivity, entry and arming delay, check interval, battery thresholds, automatic door opener
-- **Device:** chip serial, free heap and flash, build, wake-up statistics, live log
-- **Update:** firmware upload
+| Setting | Default | Meaning |
+|---|---|---|
+| Admin number | placeholder | receives all messages, the only number allowed to send commands |
+| SIM PIN | empty | entered once per start, never twice (no PUK risk) |
+| Wi-Fi name / password | `GATE-Ninja` / placeholder | access point |
+| BLE PIN | `123456` | pairing PIN, active after a restart |
+| Shocks | 3 | edges inside 10 s that count as theft |
+| Entry delay | 180 s | grace time after a confirmed shock |
+| Arming delay | 15 min | no alarm right after the key goes off |
+| Alarm interval / end | 5 / 15 min | report interval, end after this long without motion |
+| Inbox check | 90 min | timer interval while parked |
+| Coverage retry | 12 h | timer interval with bad coverage, 0 = never |
+| Battery warning / critical | 11.8 / 11.2 V | thresholds |
+| Door remote / Wi-Fi on ignition | on / on | automatic start with the key |
 
-The access point shuts down after 10 minutes without a client, it costs 60 to 80 mA while it runs.
+## Serial console
 
-## Dual core
-
-Core 1 runs the Arduino loop: modem, GNSS, SMS, alarm logic, door remote. Core 0 runs a background task for the web interface, the sensor and the battery measurement. The I2C bus is shared through a mutex, the AT layer stays on core 1 only.
-
-## Serial output
-
-115200 baud, plain text for the Arduino Serial Monitor. For a real terminal (tio, picocom, screen) set `UI_ANSI` and `UI_STICKY_BAR` to 1 for colours and a status bar.
+115200 baud, one line per event with time since boot and a tag (`INFO`, `WARN`, `SMS`, `GNSS`, `BLE`, ...). The same lines appear in the app and on the web log page.

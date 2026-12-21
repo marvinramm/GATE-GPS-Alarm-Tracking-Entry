@@ -12,3 +12,6 @@ secrets.h
 # OS
 .DS_Store
 Thumbs.db
+
+# firmware build output
+firmware/build/

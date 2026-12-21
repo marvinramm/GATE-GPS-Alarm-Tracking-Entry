@@ -1,6 +1,6 @@
 /* ============================================================
  *  pages.h  —  web interface for GATE v1.0
- *  Put this file next to GATE_main.ino in the same sketch folder.
+ *  Web pages served by the access point, see radio.cpp.
  *
  *  The pages live here and not in the .ino on purpose. The Arduino IDE
  *  rewrites .ino files before compiling and trips over long raw string
@@ -221,6 +221,11 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   <input type="password" name="wpass" id="wpass">
   <div class="hint">Changing these takes effect after a restart.</div>
  </fieldset>
+ <fieldset><legend>App (Bluetooth)</legend>
+  <label>Pairing PIN, exactly 6 digits</label>
+  <input type="text" name="blepin" id="blepin" inputmode="numeric" maxlength="6">
+  <div class="hint">Takes effect after a restart. Phones that are already paired stay paired.</div>
+ </fieldset>
  <fieldset><legend>Alarm</legend>
   <label>Shocks needed to trigger, 1 to 10</label>
   <input type="number" name="vibev" id="vibev" min="1" max="10">
@@ -228,16 +233,23 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   <input type="number" name="entry" id="entry" min="0" max="900">
   <label>Report interval while alarmed, minutes</label>
   <input type="number" name="asms" id="asms" min="1" max="60">
+  <label>No alarm this long after the key goes off, minutes</label>
+  <input type="number" name="armdel" id="armdel" min="0" max="240">
+  <label>Alarm ends after this long without motion, minutes</label>
+  <input type="number" name="aquiet" id="aquiet" min="1" max="240">
  </fieldset>
  <fieldset><legend>Power and door</legend>
   <label>Inbox check interval, minutes</label>
-  <input type="number" name="check" id="check" min="5" max="720">
+  <input type="number" name="check" id="check" min="15" max="720">
+  <label>With bad coverage, try again after hours (0 = only when the bike moves)</label>
+  <input type="number" name="covretry" id="covretry" min="0" max="168">
   <label>Low battery warning, volts</label>
   <input type="number" name="battlo" id="battlo" min="9" max="13" step="0.1">
   <label>Critical battery, volts</label>
-  <input type="number" name="battcr" id="battcr" min="8" max="12.5" step="0.1">
-  <div class="row"><input type="checkbox" name="bonce" id="bonce"><span>Warn only once until it recovers</span></div>
+  <input type="number" name="battcr" id="battcr" min="9" max="13" step="0.1">
+  <div class="hint">Below the warning level GATE sends one SMS and then only wakes on motion or ignition, until the battery is charged.</div>
   <div class="row"><input type="checkbox" name="gauto" id="gauto"><span>Open the garage door automatically</span></div>
+  <div class="row"><input type="checkbox" name="wifiign" id="wifiign"><span>Start Wi-Fi with the ignition</span></div>
  </fieldset>
  <button type="submit">Save</button>
 </form>
@@ -245,7 +257,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 <form id="u" style="padding:0 14px">
  <fieldset><legend>Firmware update</legend>
   <div class="hint" id="fwinfo">&nbsp;</div>
-  <label>Select the .bin file exported from the Arduino IDE</label>
+  <label>Select GATE_vX.Y.Z.bin from the release (not the _full image)</label>
   <input type="file" id="bin" accept=".bin" style="width:100%;margin-top:6px">
   <div class="bar" id="barwrap" style="display:none"><div class="fill" id="fill"></div></div>
   <button type="submit" id="ub">Upload and install</button>
@@ -261,14 +273,15 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 <script>
 const $=i=>document.getElementById(i);
-const F=['admin','pin','ssid','wpass','vibev','entry','asms','check','battlo','battcr','armdel','aquiet'];
+const F=['admin','pin','ssid','wpass','blepin','vibev','entry','asms','check','covretry','battlo','battcr','armdel','aquiet'];
 async function load(){
  const d=await (await fetch('/api/settings')).json();
  F.forEach(k=>{if($(k))$(k).value=d[k];});
- $('gauto').checked=d.gauto; $('bonce').checked=d.bonce;
+ $('gauto').checked=d.gauto; $('wifiign').checked=d.wifiign;
  const ago=v=>v<0?'never':(v<60?v+' min ago':Math.round(v/60)+' h ago');
  $('dev').innerHTML =
-  row('Serial number',d.serial)+row('CPU cores',d.cores)+
+  row('Serial number',d.serial)+row('Bluetooth name','GATE_'+d.serial)+
+  row('Firmware',d.fw+' ('+d.hw+')')+row('CPU cores',d.cores)+
   row('Free heap',d.heap+' kB')+row('Sketch size',d.sketch+' kB')+
   row('Free for update',d.free+' kB')+row('Build',d.build)+
   row('Total runtime',Math.round(d.uptime/60)+' h')+
@@ -276,7 +289,9 @@ async function load(){
   row('SMS received / sent',d.smsIn+' / '+d.smsOut)+
   row('Times without coverage',d.nonet)+
   row('Last registration',ago(d.lastNet))+
-  row('Last message handled',ago(d.lastSms));
+  row('Last message handled',ago(d.lastSms))+
+  row('Coverage here',d.cov)+row('Low battery latch',d.lowBatt?'set':'no')+
+  row('SMS waiting for coverage',d.outbox);
  $('fwinfo').textContent='Current build '+d.build;
 }
 function row(a,b){return '<tr><td>'+a+'</td><td>'+b+'</td></tr>';}
@@ -285,8 +300,10 @@ $('f').onsubmit=async e=>{
  const p=new URLSearchParams();
  F.forEach(k=>p.append(k,$(k).value));
  p.append('gauto',$('gauto').checked?'1':'0');
+ p.append('wifiign',$('wifiign').checked?'1':'0');
  const r=await fetch('/api/settings',{method:'POST',body:p});
- $('msg').textContent = r.ok ? 'saved' : 'save failed';
+ let ok=false; try{ok=(await r.json()).ok;}catch(e){}
+ $('msg').textContent = ok ? 'saved' : 'save failed (busy, try again)';
  setTimeout(()=>$('msg').textContent='',2500);
 };
 $('rb').onclick=async()=>{ if(confirm('Restart now?')){ await fetch('/api/reboot',{method:'POST'});
@@ -302,8 +319,8 @@ $('u').onsubmit=e=>{
  x.upload.onprogress=ev=>{ if(ev.lengthComputable)
    $('fill').style.width=Math.round(ev.loaded/ev.total*100)+'%'; };
  x.onload=()=>{
-   let ok=false; try{ok=JSON.parse(x.responseText).ok;}catch(e){}
-   $('msg').textContent = ok ? 'installed, the board is restarting' : 'update failed';
+   let ok=false,m=''; try{const r=JSON.parse(x.responseText);ok=r.ok;m=r.msg||'';}catch(e){}
+   $('msg').textContent = ok ? 'installed, the board is restarting' : 'update failed '+m;
    $('ub').disabled=false;
  };
  x.onerror=()=>{ $('msg').textContent='upload aborted'; $('ub').disabled=false; };
@@ -454,6 +471,9 @@ button.danger{border-color:#4a1f1f;color:var(--bad)}
 
  <div class="lab">Power</div>
  <div class="grid">
+  <button data-c="LOWBATT RESET">Clear low battery</button>
+  <button data-c="COVERAGE RESET">Clear coverage state</button>
+  <button data-c="BLE FORGET" class="wide danger">Remove all paired phones</button>
   <button data-c="SLEEP" class="danger">Sleep now</button>
   <button data-c="REBOOT" class="danger">Restart</button>
  </div>
@@ -478,7 +498,7 @@ async function tick(){
 }
 document.querySelectorAll('button[data-c]').forEach(b=>b.onclick=async()=>{
  const c=b.dataset.c;
- if((c==='SLEEP'||c==='REBOOT') && !confirm(c+'?')) return;
+ if((c==='SLEEP'||c==='REBOOT'||c==='BLE FORGET') && !confirm(c+'?')) return;
  $('reply').textContent='sending '+c;
  document.querySelectorAll('button[data-c]').forEach(x=>x.disabled=true);
  try{

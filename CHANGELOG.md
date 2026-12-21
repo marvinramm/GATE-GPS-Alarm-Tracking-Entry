@@ -7,7 +7,36 @@
 First revision. Carrier board for the LILYGO T-Call A7670 V1.0 with automotive supply, reverse polarity protection,
 ignition and battery sensing, shock sensor, SHT31, buzzer and a built-in 868.3 MHz remote.
 
+## App
+
+### 1.0.0
+
+First version of the Android app: BLE scan for `GATE_<serial>`, pairing with PIN, live data, control, settings,
+device information with live log and firmware update over BLE.
+
 ## Firmware
+
+### 3.0.0
+
+Rewritten from scratch, split into modules (`io`, `modem`, `power`, `commands`, `radio`, `ota`, `settings`, ...).
+**Needs one USB flash of the full image when coming from 2.x**, the partition table changed (two 1.94 MB app slots).
+
+- **BLE** for the new app: GATT service with status, commands, settings, device info, live log and firmware
+  update. Advertises as `GATE_<chip serial>`, only paired phones (6 digit PIN, LE Secure Connections) get access.
+- **Low battery:** one SMS below the warning level instead of one every few hours. After that no timer wake-ups
+  at all, only motion and ignition. One resting voltage check 2 h after each ride rearms it once the battery is
+  charged (12.4 V).
+- **Coverage detection:** a parking spot without coverage is detected when the key goes off (no registration or
+  -103 dBm and weaker) or after two failed registrations. The modem then stays off while parked, with an optional
+  retry every 12 h. Messages wait in an outbox in RTC memory and go out with the next registration. The theft
+  alarm always tries, with retries after 5, 10, 20 and 30 min.
+- **Door remote** in its own high priority task on core 1, Wi-Fi, web and BLE on core 0. No radio activity can
+  delay or stretch a press. Hardware timer as second safety net.
+- **Firmware update** over BLE or Wi-Fi with an image check, wrong files (full image, bootloader) are refused.
+- Time keeping through deep sleep with the RTC clock, the arming delay now works across sleeps.
+- Settings: BLE PIN, coverage retry, Wi-Fi on ignition, arming delay and alarm end now also editable.
+- SHT31 is detected at boot, the firmware runs on boards without it (rev 2).
+- Commands from SMS, app and web share one implementation.
 
 ### 2.7.1
 
