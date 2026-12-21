@@ -1,0 +1,344 @@
+{
+  "@@locale": "en",
+  "appTitle": "GATE",
+  "scanTitle": "Find your GATE",
+  "scanHint": "GATE is only reachable while it is awake: ignition on, alarm running or a short wake-up. In deep sleep its radio is off, so switch the ignition on first.",
+  "scanStart": "Scan",
+  "scanStop": "Stop scanning",
+  "scanning": "Scanning…",
+  "scanEmpty": "No GATE found. Switch the ignition on, stay close and scan again.",
+  "scanFilterNote": "Only devices named {prefix}… with the GATE service are listed.",
+  "@scanFilterNote": {
+    "placeholders": {
+      "prefix": {
+        "type": "String"
+      }
+    }
+  },
+  "nearby": "Nearby",
+  "lastDevice": "Last device",
+  "connect": "Connect",
+  "forgetDevice": "Forget device",
+  "serialLabel": "Serial {serial}",
+  "@serialLabel": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "connectingTo": "Connecting to {name}…",
+  "@connectingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingWith": "Pairing with {name}…",
+  "@pairingWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingTitle": "Pairing",
+  "pairingHint": "Enter the 6 digit PIN of your GATE (default {pin}).",
+  "@pairingHint": {
+    "placeholders": {
+      "pin": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingDialogNote": "Android shows its pairing dialog now. If you do not see it, check the notifications. You only pair once, the bond survives restarts and deep sleep.",
+  "cancel": "Cancel",
+  "errBluetoothOff": "Bluetooth is off. Switch it on and try again.",
+  "errUnsupported": "This phone does not support Bluetooth LE.",
+  "errPermission": "Bluetooth permission missing. Allow \"Nearby devices\" (Android 11 and older: location) for GATE in the Android settings.",
+  "errTimeout": "GATE did not answer. Is the ignition on and the phone close enough?",
+  "errAuth": "Pairing failed. Check the PIN and try again. If the phones were deleted on GATE (BLE FORGET) or the PIN changed, remove GATE in the Bluetooth settings of your phone first.",
+  "errNotGate": "This device does not offer the GATE service (firmware 3 or newer needed).",
+  "errFailed": "Connection failed.",
+  "errNoAnswer": "No answer from GATE to {cmd}.",
+  "@errNoAnswer": {
+    "placeholders": {
+      "cmd": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionLost": "Connection lost, reconnecting…",
+  "disconnect": "Disconnect",
+  "keepScreenOn": "Keep screen on",
+  "screenStaysOn": "Screen stays on while GATE is connected",
+  "screenNormal": "Screen turns off as usual",
+  "tabHome": "Status",
+  "tabControl": "Control",
+  "tabSettings": "Settings",
+  "tabDevice": "Device",
+  "waitingForData": "Waiting for data…",
+  "on": "ON",
+  "off": "off",
+  "gpsFix": "fix",
+  "gpsSearch": "search",
+  "pillDoorAuto": "DOOR repeating",
+  "pillCoverageBad": "Coverage bad",
+  "pillLowBatt": "Low battery",
+  "pillOutbox": "{count} SMS waiting",
+  "@pillOutbox": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pillWifi": "Wi-Fi",
+  "pillBusy": "busy",
+  "cardTemp": "Temperature",
+  "cardHum": "Humidity",
+  "cardSats": "Satellites",
+  "cardBatt": "Battery",
+  "gpsSearching": "Searching for satellites",
+  "gnssOff": "GNSS is off",
+  "openInMaps": "Open in Maps",
+  "statusFooter": "Awake {up} · boot {boot} · shocks {vib} · firmware {fw}",
+  "@statusFooter": {
+    "placeholders": {
+      "up": {
+        "type": "String"
+      },
+      "boot": {
+        "type": "int"
+      },
+      "vib": {
+        "type": "int"
+      },
+      "fw": {
+        "type": "String"
+      }
+    }
+  },
+  "statusPolling": "Live updates unavailable, reading every 2 s",
+  "controlIdle": "Tap a button to send a command.",
+  "commandRunning": "{cmd} running…",
+  "@commandRunning": {
+    "placeholders": {
+      "cmd": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceBusy": "GATE is still busy with a queued command",
+  "modemHint": "Modem commands are queued and can take up to a minute.",
+  "sectionDoor": "Door remote",
+  "sectionAlarm": "Alarm",
+  "sectionGnss": "GNSS",
+  "sectionModem": "Modem",
+  "sectionWifi": "Wi-Fi access point",
+  "sectionMaintenance": "Maintenance",
+  "sectionDanger": "Danger zone",
+  "cmdGate": "Single pulse",
+  "cmdSw2": "Second button",
+  "cmdGateAuto": "Start repeating",
+  "cmdGateStop": "Stop repeating",
+  "cmdBuzzer": "Buzzer (2 s)",
+  "cmdGpsOn": "GNSS on",
+  "cmdGpsOff": "GNSS off",
+  "cmdLocate": "Locate (up to 30 s)",
+  "cmdAlarmOn": "Arm alarm",
+  "cmdAlarmOff": "Disarm alarm",
+  "cmdModemOn": "Modem on",
+  "cmdBalance": "Prepaid credit",
+  "cmdTestSms": "Test SMS",
+  "cmdWifiOn": "Wi-Fi on",
+  "cmdWifiOff": "Wi-Fi off",
+  "cmdLowBattReset": "Reset low battery",
+  "cmdCoverageReset": "Reset coverage",
+  "cmdBleForget": "Forget all phones",
+  "cmdSleep": "Deep sleep now",
+  "cmdReboot": "Restart",
+  "cmdFactory": "Factory reset",
+  "confirmGeneric": "Are you sure?",
+  "confirmOk": "Do it",
+  "confirmBleForget": "All paired phones are deleted on GATE, this one too. Every phone has to pair again, and you have to remove GATE in the Bluetooth settings of this phone.",
+  "confirmSleep": "GATE goes to deep sleep now (the ignition must be off). Bluetooth stays off until it wakes up.",
+  "confirmReboot": "GATE restarts. The app reconnects afterwards.",
+  "confirmFactory": "All settings are cleared and GATE restarts with the defaults, including the default Bluetooth PIN.",
+  "reload": "Reload",
+  "save": "Save",
+  "settingsInvalid": "Please fix the marked fields.",
+  "settingsNoChanges": "Nothing changed.",
+  "settingsResult": "GATE: {msg}",
+  "@settingsResult": {
+    "placeholders": {
+      "msg": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLoadFailed": "Could not read the settings: {error}",
+  "@settingsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "blepinNote": "A new Bluetooth PIN takes effect after a restart of GATE. Then remove GATE in the Bluetooth settings of your phone and pair again.",
+  "blepinRestartNote": "The new Bluetooth PIN is active after a restart.",
+  "groupPhone": "Phone and SMS",
+  "groupAlarm": "Alarm",
+  "groupParking": "Parking",
+  "groupBattery": "Battery",
+  "groupDoor": "Door remote",
+  "groupWifi": "Wi-Fi",
+  "groupBle": "Bluetooth",
+  "setAdmin": "Admin phone number",
+  "setAdminHelp": "May send SMS commands and receives all messages",
+  "setPin": "SIM PIN",
+  "setPinHelp": "4 to 8 digits, empty without PIN",
+  "setSsid": "Wi-Fi name (SSID)",
+  "setSsidHelp": "1 to 32 characters",
+  "setWpass": "Wi-Fi password",
+  "setWpassHelp": "8 to 63 characters",
+  "setBlepin": "Bluetooth PIN",
+  "setBlepinHelp": "Exactly 6 digits, active after a restart",
+  "setVibev": "Shocks for theft",
+  "setVibevHelp": "1 to 10 shocks inside 10 s count as theft",
+  "setEntry": "Entry delay (s)",
+  "setEntryHelp": "0 to 900 s before the alarm goes off",
+  "setArmdel": "Arming delay (min)",
+  "setArmdelHelp": "0 to 240 min without alarm after the ignition goes off",
+  "setAsms": "Alarm report interval (min)",
+  "setAsmsHelp": "1 to 60 min while the alarm runs",
+  "setAquiet": "Alarm clears after (min)",
+  "setAquietHelp": "1 to 240 min without motion",
+  "setCheck": "Inbox check (min)",
+  "setCheckHelp": "15 to 720 min while parked",
+  "setCovretry": "Retry with bad coverage (h)",
+  "setCovretryHelp": "0 to 168 h, 0 = only when the bike moves",
+  "setBattlo": "Low battery (V)",
+  "setBattloHelp": "9 to 13 V",
+  "setBattcr": "Critical battery (V)",
+  "setBattcrHelp": "9 to 13 V, below the low threshold",
+  "setGauto": "Door remote with ignition",
+  "setGautoHelp": "Fire the door remote automatically while the ignition is on",
+  "setWifiign": "Wi-Fi with ignition",
+  "setWifiignHelp": "Start the access point when the ignition is on",
+  "errRequired": "Required",
+  "errLength": "Wrong length",
+  "errDigits": "Digits only",
+  "errExactDigits": "Exactly 6 digits",
+  "errPinDigits": "4 to 8 digits or empty",
+  "errRange": "Out of range",
+  "errNumber": "Not a number",
+  "errCritAboveLow": "Must be below the low battery threshold",
+  "infoTitle": "Device information",
+  "infoSerial": "Serial",
+  "infoFw": "Firmware",
+  "infoBuild": "Build",
+  "infoHw": "Hardware",
+  "infoCores": "CPU cores",
+  "infoHeap": "Free heap",
+  "infoSketch": "Firmware size",
+  "infoFree": "Free app space",
+  "infoSht31": "Climate sensor",
+  "infoWakes": "Wake-ups timer / motion / ignition",
+  "infoNonet": "Wake-ups without network",
+  "infoSms": "SMS in / out",
+  "infoLastNet": "Last network",
+  "infoLastSms": "Last SMS",
+  "infoUptime": "Total awake time",
+  "uptimeValue": "{days} d {hours} h {minutes} min",
+  "@uptimeValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "never": "never",
+  "minutesAgo": "{minutes} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "yes": "yes",
+  "no": "no",
+  "logTitle": "Live log",
+  "logClear": "Clear",
+  "logEmpty": "No log lines yet",
+  "otaTitle": "Firmware update",
+  "otaHint": "Use the plain application image GATE_vX.Y.Z.bin. The merged image for an empty board is rejected.",
+  "otaWifiHint": "Updates also work over Wi-Fi: join the GATE access point and open http://192.168.4.1, Settings page.",
+  "otaPick": "Choose .bin",
+  "otaFile": "{name} ({size} kB)",
+  "@otaFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "otaStart": "Start update",
+  "otaAbort": "Abort",
+  "otaConfirm": "Upload {name} to GATE? Keep the phone close and the ignition on until it is done.",
+  "@otaConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "otaErrName": "This looks like a merged, bootloader or partition image. Use the plain application image GATE_vX.Y.Z.bin.",
+  "otaErrMagic": "Not an ESP32 application image (first byte is not 0xE9).",
+  "otaErrEmpty": "The file is empty.",
+  "otaErrTooLarge": "The file is too large for GATE.",
+  "otaStarting": "Preparing the update…",
+  "otaSending": "{percent} % · {sent} of {total} kB · {speed} kB/s · {eta} left",
+  "@otaSending": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "sent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "speed": {
+        "type": "String"
+      },
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "otaVerifying": "GATE verifies the image…",
+  "otaDone": "Update done. GATE restarts now, the app reconnects.",
+  "otaFailed": "Update failed: {msg}. The old firmware keeps running.",
+  "@otaFailed": {
+    "placeholders": {
+      "msg": {
+        "type": "String"
+      }
+    }
+  },
+  "otaAborted": "Update aborted. The old firmware keeps running.",
+  "otaRestartNote": "GATE restarts after a successful update, the connection drops for a few seconds. The door remote keeps working during the update."
+}
