@@ -166,16 +166,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pillWifi => 'Wi-Fi';
-
-  @override
   String get pillBusy => 'busy';
-
-  @override
-  String get cardTemp => 'Temperature';
-
-  @override
-  String get cardHum => 'Humidity';
 
   @override
   String get cardSats => 'Satellites';
@@ -228,9 +219,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionModem => 'Modem';
 
   @override
-  String get sectionWifi => 'Wi-Fi access point';
-
-  @override
   String get sectionMaintenance => 'Maintenance';
 
   @override
@@ -274,12 +262,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cmdTestSms => 'Test SMS';
-
-  @override
-  String get cmdWifiOn => 'Wi-Fi on';
-
-  @override
-  String get cmdWifiOff => 'Wi-Fi off';
 
   @override
   String get cmdLowBattReset => 'Reset low battery';
@@ -366,9 +348,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupDoor => 'Door remote';
 
   @override
-  String get groupWifi => 'Wi-Fi';
-
-  @override
   String get groupBle => 'Bluetooth';
 
   @override
@@ -382,18 +361,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setPinHelp => '4 to 8 digits, empty without PIN';
-
-  @override
-  String get setSsid => 'Wi-Fi name (SSID)';
-
-  @override
-  String get setSsidHelp => '1 to 32 characters';
-
-  @override
-  String get setWpass => 'Wi-Fi password';
-
-  @override
-  String get setWpassHelp => '8 to 63 characters';
 
   @override
   String get setBlepin => 'Bluetooth PIN';
@@ -464,12 +431,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Fire the door remote automatically while the ignition is on';
 
   @override
-  String get setWifiign => 'Wi-Fi with ignition';
-
-  @override
-  String get setWifiignHelp => 'Start the access point when the ignition is on';
-
-  @override
   String get errRequired => 'Required';
 
   @override
@@ -521,9 +482,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get infoFree => 'Free app space';
 
   @override
-  String get infoSht31 => 'Climate sensor';
-
-  @override
   String get infoWakes => 'Wake-ups timer / motion / ignition';
 
   @override
@@ -555,15 +513,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get yes => 'yes';
-
-  @override
-  String get no => 'no';
-
-  @override
-  String get logTitle => 'Live log';
-
-  @override
   String get logClear => 'Clear';
 
   @override
@@ -574,11 +523,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otaHint =>
-      'Use the plain application image GATE_vX.Y.Z.bin. The merged image for an empty board is rejected.';
-
-  @override
-  String get otaWifiHint =>
-      'Updates also work over Wi-Fi: join the GATE access point and open http://192.168.4.1, Settings page.';
+      'Use the plain application image GATE_vX.Y.Z.bin. The merged image for an empty board is rejected. Updates work over Bluetooth only, keep the phone close.';
 
   @override
   String get otaPick => 'Choose .bin';
@@ -644,4 +589,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get otaRestartNote =>
       'GATE restarts after a successful update, the connection drops for a few seconds. The door remote keeps working during the update.';
+
+  @override
+  String get tabLog => 'Log';
+
+  @override
+  String get logFilterAll => 'All';
+
+  @override
+  String get logFilterErrors => 'Errors';
+
+  @override
+  String get logFilterWarnings => 'Warnings';
+
+  @override
+  String get logFilterSms => 'SMS';
+
+  @override
+  String get logFilterGnss => 'GNSS';
+
+  @override
+  String get logFilterBle => 'BLE';
+
+  @override
+  String get logFilterMotion => 'Motion';
+
+  @override
+  String get logPause => 'Pause auto scroll';
+
+  @override
+  String get logResume => 'Resume auto scroll';
+
+  @override
+  String logLineCount(int count) {
+    return '$count lines, live';
+  }
+
+  @override
+  String logPausedCount(int count) {
+    return 'Paused, $count lines';
+  }
+
+  @override
+  String get logCopy => 'Copy all';
+
+  @override
+  String get logCopied => 'Log copied to the clipboard';
+
+  @override
+  String get logShare => 'Share';
+
+  @override
+  String get logShareSubject => 'GATE log';
+
+  @override
+  String get logNoMatch => 'No lines for this filter';
 }

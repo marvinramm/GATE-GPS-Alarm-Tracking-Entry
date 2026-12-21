@@ -8,20 +8,19 @@ import 'package:gate/ble/settings.dart';
 
 const statusJson =
     '{"speed":42.4,"fix":true,"gnss":true,"sats":9,"lat":48.137154,'
-    '"lon":11.576124,"hdop":0.9,"temp":21.3,"hum":45.0,"batt":12.61,'
+    '"lon":11.576124,"hdop":0.9,"batt":12.61,'
     '"battLow":11.8,"battCrit":11.2,"ign":true,"net":true,"rssi":-85,'
     '"alarm":false,"gate":true,"busy":false,"cov":"ok","lowBatt":false,'
-    '"outbox":0,"wifi":true,"up":123,"boot":17,"vib":3,"fw":"3.0.0"}';
+    '"outbox":0,"up":123,"boot":17,"vib":3,"fw":"3.0.0"}';
 
 const settingsJson =
-    '{"admin":"+49123","pin":"","ssid":"GATE-Ninja","wpass":"change-me",'
+    '{"admin":"+49123","pin":"",'
     '"blepin":"123456","vibev":3,"entry":180,"armdel":15,"asms":5,"aquiet":15,'
-    '"check":90,"covretry":12,"battlo":11.8,"battcr":11.2,"gauto":true,'
-    '"wifiign":true}';
+    '"check":90,"covretry":12,"battlo":11.8,"battcr":11.2,"gauto":true}';
 
 const infoJson =
     '{"serial":"A1B2C3D4E5F6","fw":"3.0.0","build":"Dec 21 2026 18:00:00",'
-    '"hw":"rev 1","cores":2,"heap":142,"sketch":1650,"free":1920,"sht31":true,'
+    '"hw":"rev 1","cores":2,"heap":142,"sketch":1650,"free":1920,'
     '"wkTimer":12,"wkMotion":3,"wkIgn":20,"nonet":2,"smsIn":4,"smsOut":7,'
     '"lastNet":35,"lastSms":-1,"uptime":5400}';
 

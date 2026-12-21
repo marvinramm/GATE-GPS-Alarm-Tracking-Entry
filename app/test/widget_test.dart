@@ -1,11 +1,11 @@
-import 'dart:typed_data';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gate/app.dart';
 import 'package:gate/ble/device_store.dart';
 import 'package:gate/ble/gate_ble.dart';
 import 'package:gate/l10n/app_localizations.dart';
+import 'package:flutter/services.dart';
 import 'package:gate/screens/device_page.dart';
+import 'package:gate/screens/log_page.dart';
 import 'package:gate/screens/scan_screen.dart';
 import 'package:gate/theme.dart';
 import 'package:gate/widgets/wake.dart';
@@ -70,21 +70,16 @@ void main() {
     expect(find.text('NET -85 dBm'), findsOneWidget);
     expect(find.text('GPS fix'), findsOneWidget);
     expect(find.text('ALARM off'), findsOneWidget);
-    expect(find.text('Temperature'), findsOneWidget);
     expect(find.textContaining('12.61', findRichText: true), findsOneWidget);
     expect(find.textContaining('48.13715, 11.57612  HDOP 0.9'), findsOneWidget);
   });
 
-  testWidgets('home hides missing sensors and shows warning pills', (
-    tester,
-  ) async {
+  testWidgets('home shows warning pills, no climate cards', (tester) async {
     final b = await pumpApp(tester);
     await connectViaScan(tester, b);
     b.pushStatus(
       statusFrom(
         statusJson
-            .replaceFirst('"temp":21.3', '"temp":null')
-            .replaceFirst('"hum":45.0', '"hum":null')
             .replaceFirst('"cov":"ok"', '"cov":"bad"')
             .replaceFirst('"lowBatt":false', '"lowBatt":true')
             .replaceFirst('"outbox":0', '"outbox":2')
@@ -95,6 +90,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Temperature'), findsNothing);
     expect(find.text('Humidity'), findsNothing);
+    expect(find.textContaining('Wi-Fi'), findsNothing);
     expect(find.text('Coverage bad'), findsOneWidget);
     expect(find.text('Low battery'), findsOneWidget);
     expect(find.text('2 SMS waiting'), findsOneWidget);
@@ -140,6 +136,9 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // The last row can sit right above the navigation bar.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+    await tester.pumpAndSettle();
     await tester.tap(reboot);
     await tester.pumpAndSettle();
     expect(
@@ -230,10 +229,9 @@ void main() {
     expect(find.text('IGN AN'), findsOneWidget);
   });
 
-  testWidgets('device page: info, log and OTA file checks', (tester) async {
+  testWidgets('device page: info and OTA file checks', (tester) async {
     final b = FakeGateBle();
     await b.connect('AA:BB', name: 'GATE_A1B2C3D4E5F6');
-    b.pushLog('boot ok');
     ({String name, Uint8List bytes})? next;
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.6;
@@ -291,15 +289,118 @@ void main() {
     expect(b.otaControl, ['BEGIN 3000', 'END']);
     expect(b.otaChunkSizes, [508, 508, 508, 508, 508, 460]);
     expect(find.textContaining('Update done'), findsWidgets);
+    expect(find.byKey(const Key('logList')), findsNothing);
+    expect(find.textContaining('192.168'), findsNothing);
+  });
 
-    await tester.scrollUntilVisible(
-      find.text('boot ok'),
-      200,
-      scrollable: find.byType(Scrollable).first,
+  testWidgets('log tab: colours, filters, pause, copy, share, clear', (
+    tester,
+  ) async {
+    final b = await pumpApp(tester);
+    await connectViaScan(tester, b);
+    for (final l in sampleLog) {
+      b.pushLog(l);
+    }
+    String? clip;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clip = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
     );
-    expect(find.text('boot ok'), findsOneWidget);
+    await tester.tap(find.text('Log'));
+    await tester.pumpAndSettle();
+    expect(find.text('7 lines, live'), findsOneWidget);
+    Finder line(String t) => find.textContaining(t, findRichText: true);
+    expect(line('modem does not answer'), findsOneWidget);
+
+    // Error tag is red.
+    final rich = tester.widget<RichText>(line('modem does not answer').last);
+    Color? tagColor;
+    rich.text.visitChildren((sp) {
+      if (sp is TextSpan && sp.text == 'ERR  ') tagColor = sp.style?.color;
+      return true;
+    });
+    expect(tagColor, GateColors.bad);
+
+    await tapChip(tester, 'errors');
+    await tester.pumpAndSettle();
+    expect(find.text('1 lines, live'), findsOneWidget);
+    expect(line('registered'), findsNothing);
+    await tapChip(tester, 'sms');
+    await tester.pumpAndSettle();
+    expect(line('SMS sent'), findsOneWidget);
+    await tapChip(tester, 'motion');
+    await tester.pumpAndSettle();
+    expect(line('3 shocks'), findsOneWidget);
+    await tapChip(tester, 'all');
+    await tester.pumpAndSettle();
+
+    // Paused: new lines do not show up until resumed.
+    await tester.tap(find.byKey(const Key('logPause')));
+    await tester.pumpAndSettle();
+    b.pushLog('00:05:00 INFO late line');
+    await tester.pumpAndSettle();
+    expect(line('late line'), findsNothing);
+    expect(find.text('Paused, 7 lines'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('logPause')));
+    await tester.pumpAndSettle();
+    expect(line('late line'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('logCopy')));
+    await tester.pumpAndSettle();
+    expect(clip, contains('00:00:05 ERR  modem does not answer'));
+    expect(clip!.split('\n').length, 8);
+
     await tester.tap(find.byKey(const Key('logClear')));
     await tester.pumpAndSettle();
-    expect(find.text('boot ok'), findsNothing);
+    expect(b.log, isEmpty);
+    expect(find.text('No log lines yet'), findsOneWidget);
+  });
+
+  testWidgets('log page shares the filtered text', (tester) async {
+    final b = FakeGateBle();
+    for (final l in sampleLog) {
+      b.pushLog(l);
+    }
+    String? text;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildGateTheme(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: LogPage(ble: b, share: (t, s) async => text = t),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapChip(tester, 'warnings');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('logShare')));
+    await tester.pumpAndSettle();
+    expect(text, '00:00:07 WARN no network');
   });
 }
+
+Future<void> tapChip(WidgetTester tester, String name) async {
+  final chip = find.byKey(Key('logFilter_$name'));
+  await tester.ensureVisible(chip);
+  await tester.pumpAndSettle();
+  await tester.tap(chip);
+  await tester.pumpAndSettle();
+}
+
+const sampleLog = [
+  '00:00:01  OK  ignition came on',
+  '00:00:02 BLE  advertising as GATE_A1B2C3D4E5F6',
+  '00:00:05 ERR  modem does not answer',
+  '00:00:07 WARN no network',
+  '00:00:13  OK  registered, CSQ 17',
+  '00:00:20 SMS  SMS sent',
+  '00:00:41 VIB  3 shocks in 10 s',
+];

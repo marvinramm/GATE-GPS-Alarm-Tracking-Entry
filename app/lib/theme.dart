@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colours of the GATE web interface.
+/// Colours of GATE (same palette as the former web interface).
 class GateColors {
   GateColors._();
 

@@ -8,7 +8,7 @@ extension L10nX on BuildContext {
   AppLocalizations get l => AppLocalizations.of(this);
 }
 
-/// Bordered pill like the web interface.
+/// Bordered status pill.
 class Pill extends StatelessWidget {
   const Pill(this.text, {super.key, this.color});
 

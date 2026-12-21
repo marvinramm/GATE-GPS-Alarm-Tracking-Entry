@@ -6,7 +6,7 @@ import '../ble/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-/// Live status, like the main page of the web interface.
+/// Live status.
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.ble});
 
@@ -82,18 +82,6 @@ class StatusView extends StatelessWidget {
       BatteryLevel.bad => GateColors.bad,
     };
     final cards = <Widget>[
-      if (s.temp != null)
-        _ValueCard(
-          label: l.cardTemp,
-          value: s.temp!.toStringAsFixed(1),
-          unit: '°C',
-        ),
-      if (s.hum != null)
-        _ValueCard(
-          label: l.cardHum,
-          value: s.hum!.toStringAsFixed(0),
-          unit: '%',
-        ),
       _ValueCard(label: l.cardSats, value: '${s.sats}'),
       _ValueCard(
         key: const Key('battCard'),
@@ -131,7 +119,6 @@ class StatusView extends StatelessWidget {
             if (s.lowBatt) Pill(l.pillLowBatt, color: GateColors.warn),
             if (s.outbox > 0)
               Pill(l.pillOutbox(s.outbox), color: GateColors.warn),
-            if (s.wifi) Pill(l.pillWifi, color: GateColors.accent),
             if (s.busy) Pill(l.pillBusy, color: GateColors.accent),
           ],
         ),

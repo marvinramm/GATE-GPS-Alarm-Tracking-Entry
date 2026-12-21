@@ -10,6 +10,7 @@ import '../widgets/wake.dart';
 import 'control_page.dart';
 import 'device_page.dart';
 import 'home_page.dart';
+import 'log_page.dart';
 import 'scan_screen.dart';
 import 'settings_page.dart';
 
@@ -80,8 +81,9 @@ class _MainShellState extends State<MainShell> {
         final pages = <Widget>[
           HomePage(ble: widget.ble),
           ControlPage(ble: widget.ble, online: online),
-          SettingsPage(ble: widget.ble, online: online, active: _tab == 2),
-          DevicePage(ble: widget.ble, online: online, active: _tab == 3),
+          LogPage(ble: widget.ble),
+          SettingsPage(ble: widget.ble, online: online, active: _tab == 3),
+          DevicePage(ble: widget.ble, online: online, active: _tab == 4),
         ];
         return Scaffold(
           appBar: AppBar(
@@ -178,6 +180,10 @@ class _MainShellState extends State<MainShell> {
               NavigationDestination(
                 icon: const Icon(Icons.touch_app_outlined),
                 label: l.tabControl,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.receipt_long_outlined),
+                label: l.tabLog,
               ),
               NavigationDestination(
                 icon: const Icon(Icons.tune),

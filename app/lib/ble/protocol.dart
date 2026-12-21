@@ -57,8 +57,6 @@ class GateCommand {
   static const modemOn = GateCommand('MODEM ON', modem: true);
   static const balance = GateCommand('BALANCE', modem: true);
   static const testSms = GateCommand('TESTSMS', modem: true);
-  static const wifiOn = GateCommand('WIFI ON');
-  static const wifiOff = GateCommand('WIFI OFF');
   static const lowBattReset = GateCommand('LOWBATT RESET');
   static const coverageReset = GateCommand('COVERAGE RESET');
   static const bleForget = GateCommand('BLE FORGET', danger: true);
@@ -80,8 +78,6 @@ class GateCommand {
     modemOn,
     balance,
     testSms,
-    wifiOn,
-    wifiOff,
     lowBattReset,
     coverageReset,
     bleForget,

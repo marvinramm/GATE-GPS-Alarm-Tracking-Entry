@@ -13,6 +13,7 @@ void main() {
     expect(b.lastStatus!.sats, 11);
     expect(b.lastStatus!.lat, DemoGateBle.lat);
     expect(b.log.length, greaterThanOrEqualTo(25));
+    expect(b.lastStatus!.fw, '3.1.0');
     final r = await b.sendCommand('ALARM ON');
     expect(r.ok, isTrue);
     expect(b.lastStatus!.alarm, isTrue);

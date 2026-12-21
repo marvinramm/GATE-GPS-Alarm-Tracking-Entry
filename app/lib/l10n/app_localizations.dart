@@ -365,29 +365,11 @@ abstract class AppLocalizations {
   /// **'{count} SMS waiting'**
   String pillOutbox(int count);
 
-  /// No description provided for @pillWifi.
-  ///
-  /// In en, this message translates to:
-  /// **'Wi-Fi'**
-  String get pillWifi;
-
   /// No description provided for @pillBusy.
   ///
   /// In en, this message translates to:
   /// **'busy'**
   String get pillBusy;
-
-  /// No description provided for @cardTemp.
-  ///
-  /// In en, this message translates to:
-  /// **'Temperature'**
-  String get cardTemp;
-
-  /// No description provided for @cardHum.
-  ///
-  /// In en, this message translates to:
-  /// **'Humidity'**
-  String get cardHum;
 
   /// No description provided for @cardSats.
   ///
@@ -479,12 +461,6 @@ abstract class AppLocalizations {
   /// **'Modem'**
   String get sectionModem;
 
-  /// No description provided for @sectionWifi.
-  ///
-  /// In en, this message translates to:
-  /// **'Wi-Fi access point'**
-  String get sectionWifi;
-
   /// No description provided for @sectionMaintenance.
   ///
   /// In en, this message translates to:
@@ -574,18 +550,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Test SMS'**
   String get cmdTestSms;
-
-  /// No description provided for @cmdWifiOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Wi-Fi on'**
-  String get cmdWifiOn;
-
-  /// No description provided for @cmdWifiOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Wi-Fi off'**
-  String get cmdWifiOff;
 
   /// No description provided for @cmdLowBattReset.
   ///
@@ -737,12 +701,6 @@ abstract class AppLocalizations {
   /// **'Door remote'**
   String get groupDoor;
 
-  /// No description provided for @groupWifi.
-  ///
-  /// In en, this message translates to:
-  /// **'Wi-Fi'**
-  String get groupWifi;
-
   /// No description provided for @groupBle.
   ///
   /// In en, this message translates to:
@@ -772,30 +730,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'4 to 8 digits, empty without PIN'**
   String get setPinHelp;
-
-  /// No description provided for @setSsid.
-  ///
-  /// In en, this message translates to:
-  /// **'Wi-Fi name (SSID)'**
-  String get setSsid;
-
-  /// No description provided for @setSsidHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'1 to 32 characters'**
-  String get setSsidHelp;
-
-  /// No description provided for @setWpass.
-  ///
-  /// In en, this message translates to:
-  /// **'Wi-Fi password'**
-  String get setWpass;
-
-  /// No description provided for @setWpassHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'8 to 63 characters'**
-  String get setWpassHelp;
 
   /// No description provided for @setBlepin.
   ///
@@ -929,18 +863,6 @@ abstract class AppLocalizations {
   /// **'Fire the door remote automatically while the ignition is on'**
   String get setGautoHelp;
 
-  /// No description provided for @setWifiign.
-  ///
-  /// In en, this message translates to:
-  /// **'Wi-Fi with ignition'**
-  String get setWifiign;
-
-  /// No description provided for @setWifiignHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Start the access point when the ignition is on'**
-  String get setWifiignHelp;
-
   /// No description provided for @errRequired.
   ///
   /// In en, this message translates to:
@@ -1043,12 +965,6 @@ abstract class AppLocalizations {
   /// **'Free app space'**
   String get infoFree;
 
-  /// No description provided for @infoSht31.
-  ///
-  /// In en, this message translates to:
-  /// **'Climate sensor'**
-  String get infoSht31;
-
   /// No description provided for @infoWakes.
   ///
   /// In en, this message translates to:
@@ -1103,24 +1019,6 @@ abstract class AppLocalizations {
   /// **'{minutes} min ago'**
   String minutesAgo(int minutes);
 
-  /// No description provided for @yes.
-  ///
-  /// In en, this message translates to:
-  /// **'yes'**
-  String get yes;
-
-  /// No description provided for @no.
-  ///
-  /// In en, this message translates to:
-  /// **'no'**
-  String get no;
-
-  /// No description provided for @logTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Live log'**
-  String get logTitle;
-
   /// No description provided for @logClear.
   ///
   /// In en, this message translates to:
@@ -1142,14 +1040,8 @@ abstract class AppLocalizations {
   /// No description provided for @otaHint.
   ///
   /// In en, this message translates to:
-  /// **'Use the plain application image GATE_vX.Y.Z.bin. The merged image for an empty board is rejected.'**
+  /// **'Use the plain application image GATE_vX.Y.Z.bin. The merged image for an empty board is rejected. Updates work over Bluetooth only, keep the phone close.'**
   String get otaHint;
-
-  /// No description provided for @otaWifiHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Updates also work over Wi-Fi: join the GATE access point and open http://192.168.4.1, Settings page.'**
-  String get otaWifiHint;
 
   /// No description provided for @otaPick.
   ///
@@ -1252,6 +1144,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GATE restarts after a successful update, the connection drops for a few seconds. The door remote keeps working during the update.'**
   String get otaRestartNote;
+
+  /// No description provided for @tabLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get tabLog;
+
+  /// No description provided for @logFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get logFilterAll;
+
+  /// No description provided for @logFilterErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Errors'**
+  String get logFilterErrors;
+
+  /// No description provided for @logFilterWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings'**
+  String get logFilterWarnings;
+
+  /// No description provided for @logFilterSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get logFilterSms;
+
+  /// No description provided for @logFilterGnss.
+  ///
+  /// In en, this message translates to:
+  /// **'GNSS'**
+  String get logFilterGnss;
+
+  /// No description provided for @logFilterBle.
+  ///
+  /// In en, this message translates to:
+  /// **'BLE'**
+  String get logFilterBle;
+
+  /// No description provided for @logFilterMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion'**
+  String get logFilterMotion;
+
+  /// No description provided for @logPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause auto scroll'**
+  String get logPause;
+
+  /// No description provided for @logResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume auto scroll'**
+  String get logResume;
+
+  /// No description provided for @logLineCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lines, live'**
+  String logLineCount(int count);
+
+  /// No description provided for @logPausedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused, {count} lines'**
+  String logPausedCount(int count);
+
+  /// No description provided for @logCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all'**
+  String get logCopy;
+
+  /// No description provided for @logCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Log copied to the clipboard'**
+  String get logCopied;
+
+  /// No description provided for @logShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get logShare;
+
+  /// No description provided for @logShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'GATE log'**
+  String get logShareSubject;
+
+  /// No description provided for @logNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No lines for this filter'**
+  String get logNoMatch;
 }
 
 class _AppLocalizationsDelegate

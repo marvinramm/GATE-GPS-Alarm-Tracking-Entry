@@ -15,8 +15,6 @@ void main() {
       expect(s.fix, isTrue);
       expect(s.sats, 9);
       expect(s.lat, closeTo(48.137154, 1e-9));
-      expect(s.temp, 21.3);
-      expect(s.hum, 45.0);
       expect(s.rssi, -85);
       expect(s.gate, isTrue);
       expect(s.cov, 'ok');
@@ -26,14 +24,15 @@ void main() {
       expect(s.batteryLevel, BatteryLevel.ok);
     });
 
-    test('null sensor values stay null (rev 2)', () {
+    test('unknown and removed keys are ignored', () {
       final s = statusFrom(
-        statusJson
-            .replaceFirst('"temp":21.3', '"temp":null')
-            .replaceFirst('"hum":45.0', '"hum":null'),
+        statusJson.replaceFirst(
+          '"batt":12.61',
+          '"batt":12.61,"temp":21.3,"hum":null,"wifi":true,"future":{"a":1}',
+        ),
       );
-      expect(s.temp, isNull);
-      expect(s.hum, isNull);
+      expect(s.batt, 12.61);
+      expect(s.sats, 9);
     });
 
     test('integers where doubles are expected', () {
@@ -94,7 +93,6 @@ void main() {
       final i = GateInfo.fromBytes(utf8.encode(infoJson));
       expect(i.serial, 'A1B2C3D4E5F6');
       expect(i.heapKb, 142);
-      expect(i.sht31, isTrue);
       expect(i.lastNet, 35);
       expect(i.lastSms, -1);
       expect(i.uptime, 5400);
@@ -129,7 +127,8 @@ void main() {
     test('every documented command exists once', () {
       final texts = GateCommand.all.map((c) => c.text).toList();
       expect(texts.toSet().length, texts.length);
-      expect(texts.length, 21);
+      expect(texts.length, 19);
+      expect(texts, isNot(contains('WIFI ON')));
       for (final c in ['BLE FORGET', 'SLEEP', 'REBOOT', 'FACTORY']) {
         expect(GateCommand.all.firstWhere((x) => x.text == c).danger, isTrue);
       }
@@ -156,20 +155,20 @@ void main() {
       final form = s.toForm()
         ..['entry'] = '200'
         ..['battcr'] = '10,9'
-        ..['wifiign'] = 'false'
-        ..['ssid'] = ' Moto ';
+        ..['gauto'] = 'false'
+        ..['admin'] = ' +4900 ';
       final c = s.changes(form);
       expect(c, {
         'entry': 200,
         'battcr': 10.9,
-        'wifiign': false,
-        'ssid': 'Moto',
+        'gauto': false,
+        'admin': '+4900',
       });
       expect(jsonDecode(utf8.decode(GateSettings.encode(c))), {
         'entry': 200,
         'battcr': 10.9,
-        'wifiign': false,
-        'ssid': 'Moto',
+        'gauto': false,
+        'admin': '+4900',
       });
     });
 
@@ -181,12 +180,10 @@ void main() {
       expect(spec.validate('12a456'), SettingError.exactDigits);
     });
 
-    test('wpass 8 to 63, ssid 1 to 32, SIM pin 4 to 8 or empty', () {
-      expect(specFor('wpass')!.validate('1234567'), SettingError.length);
-      expect(specFor('wpass')!.validate('12345678'), isNull);
-      expect(specFor('wpass')!.validate('x' * 64), SettingError.length);
-      expect(specFor('ssid')!.validate(''), SettingError.required);
-      expect(specFor('ssid')!.validate('x' * 33), SettingError.length);
+    test('Wi-Fi keys are gone, SIM pin 4 to 8 or empty', () {
+      expect(specFor('ssid'), isNull);
+      expect(specFor('wpass'), isNull);
+      expect(specFor('wifiign'), isNull);
       expect(specFor('pin')!.validate(''), isNull);
       expect(specFor('pin')!.validate('123'), SettingError.pinDigits);
       expect(specFor('pin')!.validate('1234'), isNull);

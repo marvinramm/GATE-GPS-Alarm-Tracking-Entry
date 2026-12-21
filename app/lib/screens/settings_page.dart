@@ -37,8 +37,6 @@ class SettingLabel {
 SettingLabel settingLabel(AppLocalizations l, String key) => switch (key) {
   'admin' => SettingLabel(l.setAdmin, l.setAdminHelp),
   'pin' => SettingLabel(l.setPin, l.setPinHelp),
-  'ssid' => SettingLabel(l.setSsid, l.setSsidHelp),
-  'wpass' => SettingLabel(l.setWpass, l.setWpassHelp),
   'blepin' => SettingLabel(l.setBlepin, l.setBlepinHelp),
   'vibev' => SettingLabel(l.setVibev, l.setVibevHelp),
   'entry' => SettingLabel(l.setEntry, l.setEntryHelp),
@@ -50,7 +48,6 @@ SettingLabel settingLabel(AppLocalizations l, String key) => switch (key) {
   'battlo' => SettingLabel(l.setBattlo, l.setBattloHelp),
   'battcr' => SettingLabel(l.setBattcr, l.setBattcrHelp),
   'gauto' => SettingLabel(l.setGauto, l.setGautoHelp),
-  'wifiign' => SettingLabel(l.setWifiign, l.setWifiignHelp),
   _ => SettingLabel(key, ''),
 };
 
@@ -71,7 +68,6 @@ const _groups = <(String, List<String>)>[
   ('parking', ['check', 'covretry']),
   ('battery', ['battlo', 'battcr']),
   ('door', ['gauto']),
-  ('wifi', ['ssid', 'wpass', 'wifiign']),
   ('ble', ['blepin']),
 ];
 
@@ -212,7 +208,6 @@ class _SettingsPageState extends State<SettingsPage> {
     'parking' => l.groupParking,
     'battery' => l.groupBattery,
     'door' => l.groupDoor,
-    'wifi' => l.groupWifi,
     _ => l.groupBle,
   };
 

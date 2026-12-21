@@ -94,10 +94,7 @@
       }
     }
   },
-  "pillWifi": "Wi-Fi",
   "pillBusy": "busy",
-  "cardTemp": "Temperature",
-  "cardHum": "Humidity",
   "cardSats": "Satellites",
   "cardBatt": "Battery",
   "gpsSearching": "Searching for satellites",
@@ -136,7 +133,6 @@
   "sectionAlarm": "Alarm",
   "sectionGnss": "GNSS",
   "sectionModem": "Modem",
-  "sectionWifi": "Wi-Fi access point",
   "sectionMaintenance": "Maintenance",
   "sectionDanger": "Danger zone",
   "cmdGate": "Single pulse",
@@ -152,8 +148,6 @@
   "cmdModemOn": "Modem on",
   "cmdBalance": "Prepaid credit",
   "cmdTestSms": "Test SMS",
-  "cmdWifiOn": "Wi-Fi on",
-  "cmdWifiOff": "Wi-Fi off",
   "cmdLowBattReset": "Reset low battery",
   "cmdCoverageReset": "Reset coverage",
   "cmdBleForget": "Forget all phones",
@@ -193,16 +187,11 @@
   "groupParking": "Parking",
   "groupBattery": "Battery",
   "groupDoor": "Door remote",
-  "groupWifi": "Wi-Fi",
   "groupBle": "Bluetooth",
   "setAdmin": "Admin phone number",
   "setAdminHelp": "May send SMS commands and receives all messages",
   "setPin": "SIM PIN",
   "setPinHelp": "4 to 8 digits, empty without PIN",
-  "setSsid": "Wi-Fi name (SSID)",
-  "setSsidHelp": "1 to 32 characters",
-  "setWpass": "Wi-Fi password",
-  "setWpassHelp": "8 to 63 characters",
   "setBlepin": "Bluetooth PIN",
   "setBlepinHelp": "Exactly 6 digits, active after a restart",
   "setVibev": "Shocks for theft",
@@ -225,8 +214,6 @@
   "setBattcrHelp": "9 to 13 V, below the low threshold",
   "setGauto": "Door remote with ignition",
   "setGautoHelp": "Fire the door remote automatically while the ignition is on",
-  "setWifiign": "Wi-Fi with ignition",
-  "setWifiignHelp": "Start the access point when the ignition is on",
   "errRequired": "Required",
   "errLength": "Wrong length",
   "errDigits": "Digits only",
@@ -244,7 +231,6 @@
   "infoHeap": "Free heap",
   "infoSketch": "Firmware size",
   "infoFree": "Free app space",
-  "infoSht31": "Climate sensor",
   "infoWakes": "Wake-ups timer / motion / ignition",
   "infoNonet": "Wake-ups without network",
   "infoSms": "SMS in / out",
@@ -274,14 +260,10 @@
       }
     }
   },
-  "yes": "yes",
-  "no": "no",
-  "logTitle": "Live log",
   "logClear": "Clear",
   "logEmpty": "No log lines yet",
   "otaTitle": "Firmware update",
-  "otaHint": "Use the plain application image GATE_vX.Y.Z.bin. The merged image for an empty board is rejected.",
-  "otaWifiHint": "Updates also work over Wi-Fi: join the GATE access point and open http://192.168.4.1, Settings page.",
+  "otaHint": "Use the plain application image GATE_vX.Y.Z.bin. The merged image for an empty board is rejected. Updates work over Bluetooth only, keep the phone close.",
   "otaPick": "Choose .bin",
   "otaFile": "{name} ({size} kB)",
   "@otaFile": {
@@ -340,5 +322,36 @@
     }
   },
   "otaAborted": "Update aborted. The old firmware keeps running.",
-  "otaRestartNote": "GATE restarts after a successful update, the connection drops for a few seconds. The door remote keeps working during the update."
+  "otaRestartNote": "GATE restarts after a successful update, the connection drops for a few seconds. The door remote keeps working during the update.",
+  "tabLog": "Log",
+  "logFilterAll": "All",
+  "logFilterErrors": "Errors",
+  "logFilterWarnings": "Warnings",
+  "logFilterSms": "SMS",
+  "logFilterGnss": "GNSS",
+  "logFilterBle": "BLE",
+  "logFilterMotion": "Motion",
+  "logPause": "Pause auto scroll",
+  "logResume": "Resume auto scroll",
+  "logLineCount": "{count} lines, live",
+  "@logLineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logPausedCount": "Paused, {count} lines",
+  "@logPausedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logCopy": "Copy all",
+  "logCopied": "Log copied to the clipboard",
+  "logShare": "Share",
+  "logShareSubject": "GATE log",
+  "logNoMatch": "No lines for this filter"
 }

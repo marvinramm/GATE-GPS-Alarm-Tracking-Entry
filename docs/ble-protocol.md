@@ -1,10 +1,10 @@
 # BLE protocol
 
-GATE firmware 3.x exposes one GATT service. The Android app in [`app/`](../app) and any other client use it the same way. All text is UTF-8, all structured values are JSON.
+GATE firmware 3.x exposes one GATT service. Since 3.1.0 BLE is the only way to reach GATE locally (no Wi-Fi, no web interface). The Android app in [`app/`](../app) and any other client use it the same way. All text is UTF-8, all structured values are JSON.
 
 ## Advertising
 
-- Name: `GATE_<serial>`, where `<serial>` is the 12 hex digit chip serial from the eFuse MAC, for example `GATE_A1B2C3D4E5F6`. The same serial is shown in the web interface.
+- Name: `GATE_<serial>`, where `<serial>` is the 12 hex digit chip serial from the eFuse MAC, for example `GATE_A1B2C3D4E5F6`.
 - The service UUID below is included in the advertising packet, so scanners can filter on it.
 - GATE only advertises while it is awake: ignition on, alarm running, or a short wake-up. In deep sleep there is no radio at all.
 
@@ -27,22 +27,24 @@ Base: `4741544x-0000-4c2b-9f1d-6a7e5a3b00xx` (`47415445` is "GATE" in ASCII).
 | Service | `47415445-0000-4c2b-9f1d-6a7e5a3b0001` | | |
 | STATUS | `47415445-0000-4c2b-9f1d-6a7e5a3b0002` | read, notify | live data, JSON, notified once per second while subscribed |
 | COMMAND | `47415445-0000-4c2b-9f1d-6a7e5a3b0003` | write | command text, see below |
-| RESPONSE | `47415445-0000-4c2b-9f1d-6a7e5a3b0004` | notify | result of COMMAND and SETTINGS writes, JSON |
+| RESPONSE | `47415445-0000-4c2b-9f1d-6a7e5a3b0004` | read, notify | result of COMMAND and SETTINGS writes, JSON |
 | SETTINGS | `47415445-0000-4c2b-9f1d-6a7e5a3b0005` | read, write | settings, JSON |
 | INFO | `47415445-0000-4c2b-9f1d-6a7e5a3b0006` | read | device information, JSON |
-| LOG | `47415445-0000-4c2b-9f1d-6a7e5a3b0007` | notify | one log line per notification, plain text |
-| OTA_CONTROL | `47415445-0000-4c2b-9f1d-6a7e5a3b0008` | write, notify | firmware update control, text in, JSON out |
+| LOG | `47415445-0000-4c2b-9f1d-6a7e5a3b0007` | read, notify | one log line per notification, plain text |
+| OTA_CONTROL | `47415445-0000-4c2b-9f1d-6a7e5a3b0008` | read, write, notify | firmware update control, text in, JSON out |
 | OTA_DATA | `47415445-0000-4c2b-9f1d-6a7e5a3b0009` | write | firmware image chunks, raw bytes |
 
 The client should request an MTU of 517 right after connecting. GATE accepts it, which allows 512 byte values. All JSON documents stay below 512 bytes.
+
+RESPONSE, LOG and OTA_CONTROL can also be read, the value has no meaning, use the notifications. Firmware 3.0.0 lacked these three characteristics because of a library bug; fixed in 3.0.1.
 
 ## STATUS
 
 ```json
 {"speed":0.0,"fix":false,"gnss":false,"sats":0,"lat":0.0,"lon":0.0,"hdop":0.0,
- "temp":21.3,"hum":45.0,"batt":12.61,"battLow":11.8,"battCrit":11.2,
+ "batt":12.61,"battLow":11.8,"battCrit":11.2,
  "ign":true,"net":true,"rssi":-85,"alarm":false,"gate":true,"busy":false,
- "cov":"ok","lowBatt":false,"outbox":0,"wifi":true,"up":123,"boot":17,"vib":3,"fw":"3.0.0"}
+ "cov":"ok","lowBatt":false,"outbox":0,"up":123,"boot":17,"vib":3,"fw":"3.1.0"}
 ```
 
 | Key | Meaning |
@@ -51,7 +53,6 @@ The client should request an MTU of 517 right after connecting. GATE accepts it,
 | `fix` | current GNSS fix (not a stored one) |
 | `gnss` | GNSS receiver powered |
 | `sats`, `lat`, `lon`, `hdop` | GNSS data, `lat`/`lon` are 0 without any fix |
-| `temp`, `hum` | °C and % RH, `null` without sensor (rev 2) |
 | `batt`, `battLow`, `battCrit` | battery voltage and the two thresholds in V |
 | `ign` | ignition on |
 | `net`, `rssi` | registered in the mobile network, signal in dBm (0 = unknown) |
@@ -61,7 +62,6 @@ The client should request an MTU of 517 right after connecting. GATE accepts it,
 | `cov` | coverage at the parking spot: `ok`, `bad` (no tries until the bike moves) |
 | `lowBatt` | low battery latched: one SMS was sent, timer wake-ups are off |
 | `outbox` | SMS waiting for coverage |
-| `wifi` | Wi-Fi access point running |
 | `up`, `boot`, `vib`, `fw` | seconds awake, boot counter, shock events since boot, firmware version |
 
 ## COMMAND and RESPONSE
@@ -86,7 +86,6 @@ Commands that need the modem (GNSS, SMS, balance) are queued and can take up to 
 | `MODEM ON` | power up the modem and register |
 | `BALANCE` | prepaid credit over USSD |
 | `TESTSMS` | send a status SMS to the admin number |
-| `WIFI ON` / `WIFI OFF` | Wi-Fi access point |
 | `LOWBATT RESET` | clear the low battery latch |
 | `COVERAGE RESET` | forget the bad coverage state |
 | `BLE FORGET` | delete all bonded phones |
@@ -99,16 +98,15 @@ Commands that need the modem (GNSS, SMS, balance) are queued and can take up to 
 Read returns all settings. Write a JSON object with the keys to change, missing keys stay as they are. The result arrives on RESPONSE as `{"cmd":"SETTINGS","ok":true,"msg":"saved"}`.
 
 ```json
-{"admin":"+49...","pin":"","ssid":"GATE-Ninja","wpass":"change-me","blepin":"123456",
+{"admin":"+49...","pin":"","blepin":"123456",
  "vibev":3,"entry":180,"armdel":15,"asms":5,"aquiet":15,"check":90,"covretry":12,
- "battlo":11.8,"battcr":11.2,"gauto":true,"wifiign":true}
+ "battlo":11.8,"battcr":11.2,"gauto":true}
 ```
 
 | Key | Range | Meaning |
 |---|---|---|
 | `admin` | text | phone number that may send SMS commands and receives all messages |
 | `pin` | 4 to 8 digits or empty | SIM PIN |
-| `ssid`, `wpass` | 1 to 32 / 8 to 63 characters | Wi-Fi access point |
 | `blepin` | exactly 6 digits | BLE passkey, active after restart |
 | `vibev` | 1 to 10 | shocks inside 10 s that count as theft |
 | `entry` | 0 to 900 s | entry delay before the alarm goes off |
@@ -119,13 +117,12 @@ Read returns all settings. Write a JSON object with the keys to change, missing 
 | `covretry` | 0 to 168 h | with bad coverage, try again after this long (0 = only when the bike moves) |
 | `battlo`, `battcr` | 9 to 13 V | low and critical battery threshold |
 | `gauto` | bool | fire the door remote automatically with the ignition on |
-| `wifiign` | bool | start the Wi-Fi access point with the ignition on |
 
 ## INFO
 
 ```json
-{"serial":"A1B2C3D4E5F6","fw":"3.0.0","build":"Dec 21 2026 18:00:00","hw":"rev 1",
- "cores":2,"heap":142,"sketch":1650,"free":1920,"sht31":true,
+{"serial":"A1B2C3D4E5F6","fw":"3.1.0","build":"Dec 21 2026 18:00:00","hw":"rev 1",
+ "cores":2,"heap":142,"sketch":1650,"free":1920,
  "wkTimer":12,"wkMotion":3,"wkIgn":20,"nonet":2,"smsIn":4,"smsOut":7,
  "lastNet":35,"lastSms":120,"uptime":5400}
 ```
@@ -136,7 +133,15 @@ Read returns all settings. Write a JSON object with the keys to change, missing 
 
 After subscribing, GATE sends the last 30 lines, then every new line as it is written. Lines are cut at the negotiated MTU.
 
+Line format: `HH:MM:SS TAG message`, time since boot, the tag is four characters wide: `INFO`, ` OK `, `WARN`, `ERR `, `SMS `, `GNSS`, `VIB `, `BLE `.
+
+```
+00:00:03  OK  BLE advertising as GATE_A1B2C3D4E5F6
+```
+
 ## Firmware update
+
+Since firmware 3.1.0 this is the only way to update GATE without a cable.
 
 Use the plain application image (`GATE_vX.Y.Z.bin`). The merged image for an empty board is rejected.
 

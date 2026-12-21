@@ -25,13 +25,10 @@ class DemoGateBle extends GateBle {
   bool _alarm = false;
   bool _gateAuto = false;
   bool _gnss = true;
-  bool _wifi = true;
 
   final Map<String, dynamic> _settings = {
     'admin': '+49...',
     'pin': '',
-    'ssid': 'GATE',
-    'wpass': 'change-me',
     'blepin': '123456',
     'vibev': 3,
     'entry': 180,
@@ -43,19 +40,17 @@ class DemoGateBle extends GateBle {
     'battlo': 11.8,
     'battcr': 11.2,
     'gauto': false,
-    'wifiign': true,
   };
 
   static const _info = <String, dynamic>{
     'serial': 'A1B2C3D4E5F6',
-    'fw': '3.0.0',
-    'build': 'Dec 21 2026 18:00:00',
+    'fw': '3.1.0',
+    'build': 'Dec 28 2026 18:00:00',
     'hw': 'rev 1',
     'cores': 2,
     'heap': 168,
     'sketch': 1412,
     'free': 1920,
-    'sht31': true,
     'wkTimer': 41,
     'wkMotion': 6,
     'wkIgn': 23,
@@ -68,31 +63,31 @@ class DemoGateBle extends GateBle {
   };
 
   static const _bootLog = [
-    '00:00:00 INFO GATE 3.0.0 (Dec 21 2026 18:00:00), boot 18',
+    '00:00:00 INFO GATE 3.1.0 (Dec 28 2026 18:00:00), boot 18',
     '00:00:00 INFO wake-up: ignition',
     '00:00:00  OK  settings loaded',
-    '00:00:01  OK  SHT31 found',
     '00:00:01  OK  ignition came on',
     '00:00:01 INFO battery 12.71 V',
-    '00:00:02  OK  Wi-Fi access point GATE on 192.168.4.1',
-    '00:00:03  OK  BLE advertising as GATE_A1B2C3D4E5F6',
-    '00:00:03 INFO powering up the modem',
-    '00:00:05 INFO modem answers, SIM ready',
-    '00:00:06 INFO waiting for the network, up to 60 s',
-    '00:00:14  OK  registered, CSQ 17 (-79 dBm)',
-    '00:00:14 INFO inbox empty',
-    '00:00:15 INFO GNSS on',
-    '00:00:24 INFO door remote: button 1 pulse',
-    '00:00:31  OK  fix after 16 s, 8 satellites',
-    '00:00:52 INFO BLE client connected',
-    '00:00:53  OK  BLE bonded, encrypted link',
-    '00:01:10 INFO 11 satellites, HDOP 0.8',
+    '00:00:01 BLE  advertising as GATE_A1B2C3D4E5F6',
+    '00:00:02 INFO powering up the modem',
+    '00:00:04 INFO modem answers, SIM ready',
+    '00:00:05 INFO waiting for the network, up to 60 s',
+    '00:00:13  OK  registered, CSQ 17 (-79 dBm)',
+    '00:00:13 SMS  inbox empty',
+    '00:00:14 GNSS receiver on',
+    '00:00:22 INFO door remote: button 1 pulse',
+    '00:00:30 GNSS fix after 16 s, 8 satellites',
+    '00:00:41 VIB  shock while the ignition is on, ignored',
+    '00:00:52 BLE  client connected',
+    '00:00:53 BLE  bonded, encrypted link',
+    '00:01:10 GNSS 11 satellites, HDOP 0.8',
     '00:01:30 INFO battery 12.68 V, charging',
-    '00:02:00 INFO climate 8.4 C, 61 %',
-    '00:02:12 INFO web client 192.168.4.2',
-    '00:02:40 INFO status SMS queue empty',
+    '00:01:58 WARN modem slow to answer, retrying',
+    '00:02:00  OK  modem answers again',
+    '00:02:20 SMS  status SMS queue empty',
+    '00:02:40 VIB  2 shocks in 10 s, ignition on, ignored',
     '00:03:00 INFO battery 12.68 V',
-    '00:03:05 INFO STATUS subscribed',
+    '00:03:05 BLE  STATUS subscribed',
   ];
 
   GateStatus _status() => GateStatus(
@@ -103,8 +98,6 @@ class DemoGateBle extends GateBle {
     lat: _gnss ? lat : 0,
     lon: _gnss ? lon : 0,
     hdop: 0.8,
-    temp: 8.4,
-    hum: 61,
     batt: 12.68,
     battLow: (_settings['battlo'] as num).toDouble(),
     battCrit: (_settings['battcr'] as num).toDouble(),
@@ -117,11 +110,10 @@ class DemoGateBle extends GateBle {
     cov: 'ok',
     lowBatt: false,
     outbox: 0,
-    wifi: _wifi,
     up: _up,
     boot: 18,
     vib: 0,
-    fw: '3.0.0',
+    fw: '3.1.0',
   );
 
   @override
@@ -227,8 +219,6 @@ class DemoGateBle extends GateBle {
       'MODEM ON' => 'registered, -79 dBm',
       'BALANCE' => 'credit 9.87 EUR',
       'TESTSMS' => 'status SMS sent',
-      'WIFI ON' => 'Wi-Fi access point on',
-      'WIFI OFF' => 'Wi-Fi access point off',
       'LOWBATT RESET' => 'low battery latch cleared',
       'COVERAGE RESET' => 'coverage state cleared',
       'BLE FORGET' => 'all bonds deleted (demo)',
@@ -251,10 +241,6 @@ class DemoGateBle extends GateBle {
         _gnss = true;
       case 'GPS OFF':
         _gnss = false;
-      case 'WIFI ON':
-        _wifi = true;
-      case 'WIFI OFF':
-        _wifi = false;
     }
     Timer(const Duration(milliseconds: 300), () {
       emitLog('${_stamp()} ${ok ? ' OK ' : 'WARN'} $cmd: $msg');

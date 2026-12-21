@@ -168,16 +168,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get pillWifi => 'WLAN';
-
-  @override
   String get pillBusy => 'beschäftigt';
-
-  @override
-  String get cardTemp => 'Temperatur';
-
-  @override
-  String get cardHum => 'Luftfeuchte';
 
   @override
   String get cardSats => 'Satelliten';
@@ -230,9 +221,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sectionModem => 'Modem';
 
   @override
-  String get sectionWifi => 'WLAN Zugangspunkt';
-
-  @override
   String get sectionMaintenance => 'Wartung';
 
   @override
@@ -276,12 +264,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cmdTestSms => 'Testnachricht';
-
-  @override
-  String get cmdWifiOn => 'WLAN an';
-
-  @override
-  String get cmdWifiOff => 'WLAN aus';
 
   @override
   String get cmdLowBattReset => 'Batteriewarnung zurücksetzen';
@@ -369,9 +351,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupDoor => 'Torfernbedienung';
 
   @override
-  String get groupWifi => 'WLAN';
-
-  @override
   String get groupBle => 'Bluetooth';
 
   @override
@@ -386,18 +365,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setPinHelp => '4 bis 8 Ziffern, leer ohne PIN';
-
-  @override
-  String get setSsid => 'WLAN Name (SSID)';
-
-  @override
-  String get setSsidHelp => '1 bis 32 Zeichen';
-
-  @override
-  String get setWpass => 'WLAN Passwort';
-
-  @override
-  String get setWpassHelp => '8 bis 63 Zeichen';
 
   @override
   String get setBlepin => 'Bluetooth PIN';
@@ -470,13 +437,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Löst die Torfernbedienung bei eingeschalteter Zündung automatisch aus';
 
   @override
-  String get setWifiign => 'WLAN mit Zündung';
-
-  @override
-  String get setWifiignHelp =>
-      'Startet den Zugangspunkt, wenn die Zündung an ist';
-
-  @override
   String get errRequired => 'Pflichtfeld';
 
   @override
@@ -528,9 +488,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get infoFree => 'Freier App Speicher';
 
   @override
-  String get infoSht31 => 'Klimasensor';
-
-  @override
   String get infoWakes => 'Aufwachen Timer / Bewegung / Zündung';
 
   @override
@@ -562,15 +519,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get yes => 'ja';
-
-  @override
-  String get no => 'nein';
-
-  @override
-  String get logTitle => 'Live Protokoll';
-
-  @override
   String get logClear => 'Leeren';
 
   @override
@@ -581,11 +529,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get otaHint =>
-      'Nimm das reine Anwendungsimage GATE_vX.Y.Z.bin. Das zusammengeführte Image für eine leere Platine wird abgelehnt.';
-
-  @override
-  String get otaWifiHint =>
-      'Updates gehen auch über WLAN: mit dem GATE Zugangspunkt verbinden und http://192.168.4.1 öffnen, Seite Settings.';
+      'Nimm das reine Anwendungsimage GATE_vX.Y.Z.bin. Das zusammengeführte Image für eine leere Platine wird abgelehnt. Updates gehen nur über Bluetooth, halte das Handy in der Nähe.';
 
   @override
   String get otaPick => '.bin wählen';
@@ -653,4 +597,59 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get otaRestartNote =>
       'GATE startet nach einem erfolgreichen Update neu, die Verbindung bricht kurz ab. Die Torfernbedienung funktioniert während des Updates weiter.';
+
+  @override
+  String get tabLog => 'Log';
+
+  @override
+  String get logFilterAll => 'Alle';
+
+  @override
+  String get logFilterErrors => 'Fehler';
+
+  @override
+  String get logFilterWarnings => 'Warnungen';
+
+  @override
+  String get logFilterSms => 'SMS';
+
+  @override
+  String get logFilterGnss => 'GNSS';
+
+  @override
+  String get logFilterBle => 'BLE';
+
+  @override
+  String get logFilterMotion => 'Bewegung';
+
+  @override
+  String get logPause => 'Mitlaufen anhalten';
+
+  @override
+  String get logResume => 'Mitlaufen fortsetzen';
+
+  @override
+  String logLineCount(int count) {
+    return '$count Zeilen, live';
+  }
+
+  @override
+  String logPausedCount(int count) {
+    return 'Angehalten, $count Zeilen';
+  }
+
+  @override
+  String get logCopy => 'Alles kopieren';
+
+  @override
+  String get logCopied => 'Protokoll in die Zwischenablage kopiert';
+
+  @override
+  String get logShare => 'Teilen';
+
+  @override
+  String get logShareSubject => 'GATE Protokoll';
+
+  @override
+  String get logNoMatch => 'Keine Zeilen für diesen Filter';
 }

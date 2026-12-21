@@ -21,7 +21,7 @@ Future<({String name, Uint8List bytes})?> pickFirmwareFile() async {
   return (name: f.name, bytes: await f.readAsBytes());
 }
 
-/// INFO, live LOG and the firmware update.
+/// INFO and the firmware update.
 class DevicePage extends StatefulWidget {
   const DevicePage({
     super.key,
@@ -182,18 +182,6 @@ class _DevicePageState extends State<DevicePage> {
         _infoCard(l),
         SectionTitle(l.otaTitle),
         _otaCard(l),
-        Row(
-          children: [
-            Expanded(child: SectionTitle(l.logTitle)),
-            TextButton.icon(
-              key: const Key('logClear'),
-              onPressed: widget.ble.clearLog,
-              icon: const Icon(Icons.delete_sweep_outlined, size: 18),
-              label: Text(l.logClear),
-            ),
-          ],
-        ),
-        SizedBox(height: 360, child: LogView(ble: widget.ble)),
       ],
     );
   }
@@ -225,7 +213,6 @@ class _DevicePageState extends State<DevicePage> {
       (l.infoHeap, '${i.heapKb} kB'),
       (l.infoSketch, '${i.sketchKb} kB'),
       (l.infoFree, '${i.freeKb} kB'),
-      (l.infoSht31, i.sht31 ? l.yes : l.no),
       (l.infoWakes, '${i.wkTimer} / ${i.wkMotion} / ${i.wkIgn}'),
       (l.infoNonet, '${i.nonet}'),
       (l.infoSms, '${i.smsIn} / ${i.smsOut}'),
@@ -273,11 +260,6 @@ class _DevicePageState extends State<DevicePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l.otaHint, style: const TextStyle(color: GateColors.dim)),
-            const SizedBox(height: 6),
-            Text(
-              l.otaWifiHint,
-              style: const TextStyle(color: GateColors.dim, fontSize: 12),
-            ),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -382,82 +364,5 @@ class _DevicePageState extends State<DevicePage> {
       case OtaPhase.aborted:
         return l.otaAborted;
     }
-  }
-}
-
-/// Scrolling monospace log, follows new lines while at the bottom.
-class LogView extends StatefulWidget {
-  const LogView({super.key, required this.ble});
-
-  final GateBle ble;
-
-  @override
-  State<LogView> createState() => _LogViewState();
-}
-
-class _LogViewState extends State<LogView> {
-  final _scroll = ScrollController();
-  StreamSubscription<void>? _sub;
-  bool _follow = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _sub = widget.ble.logChanged.listen((_) {
-      if (!mounted) return;
-      setState(() {});
-      if (_follow) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_scroll.hasClients) {
-            _scroll.jumpTo(_scroll.position.maxScrollExtent);
-          }
-        });
-      }
-    });
-    _scroll.addListener(() {
-      final p = _scroll.position;
-      _follow = p.pixels >= p.maxScrollExtent - 24;
-    });
-  }
-
-  @override
-  void dispose() {
-    _sub?.cancel();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final lines = widget.ble.log;
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF010409),
-        border: Border.all(color: GateColors.line),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: lines.isEmpty
-          ? Center(
-              child: Text(
-                context.l.logEmpty,
-                style: const TextStyle(color: GateColors.dim),
-              ),
-            )
-          : ListView.builder(
-              key: const Key('logList'),
-              controller: _scroll,
-              padding: const EdgeInsets.all(8),
-              itemCount: lines.length,
-              itemBuilder: (context, i) => Text(
-                lines[i],
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 11,
-                  height: 1.35,
-                  color: GateColors.fg,
-                ),
-              ),
-            ),
-    );
   }
 }

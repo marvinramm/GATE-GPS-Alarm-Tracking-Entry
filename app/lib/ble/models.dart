@@ -29,8 +29,6 @@ class GateStatus {
     this.lat = 0,
     this.lon = 0,
     this.hdop = 0,
-    this.temp,
-    this.hum,
     this.batt = 0,
     this.battLow = 11.8,
     this.battCrit = 11.2,
@@ -43,7 +41,6 @@ class GateStatus {
     this.cov = 'ok',
     this.lowBatt = false,
     this.outbox = 0,
-    this.wifi = false,
     this.up = 0,
     this.boot = 0,
     this.vib = 0,
@@ -58,8 +55,6 @@ class GateStatus {
     lat: _d(j['lat']) ?? 0,
     lon: _d(j['lon']) ?? 0,
     hdop: _d(j['hdop']) ?? 0,
-    temp: _d(j['temp']),
-    hum: _d(j['hum']),
     batt: _d(j['batt']) ?? 0,
     battLow: _d(j['battLow']) ?? 11.8,
     battCrit: _d(j['battCrit']) ?? 11.2,
@@ -72,7 +67,6 @@ class GateStatus {
     cov: _s(j['cov'], 'ok'),
     lowBatt: _b(j['lowBatt']),
     outbox: _i(j['outbox']),
-    wifi: _b(j['wifi']),
     up: _i(j['up']),
     boot: _i(j['boot']),
     vib: _i(j['vib']),
@@ -89,8 +83,6 @@ class GateStatus {
   final double lat;
   final double lon;
   final double hdop;
-  final double? temp;
-  final double? hum;
   final double batt;
   final double battLow;
   final double battCrit;
@@ -103,7 +95,6 @@ class GateStatus {
   final String cov;
   final bool lowBatt;
   final int outbox;
-  final bool wifi;
   final int up;
   final int boot;
   final int vib;
@@ -168,7 +159,6 @@ class GateInfo {
   int get heapKb => _i(raw['heap']);
   int get sketchKb => _i(raw['sketch']);
   int get freeKb => _i(raw['free']);
-  bool get sht31 => _b(raw['sht31']);
   int get wkTimer => _i(raw['wkTimer']);
   int get wkMotion => _i(raw['wkMotion']);
   int get wkIgn => _i(raw['wkIgn']);

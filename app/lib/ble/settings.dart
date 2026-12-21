@@ -109,8 +109,6 @@ class SettingSpec {
 const settingSpecs = <SettingSpec>[
   SettingSpec('admin', SettingType.text),
   SettingSpec('pin', SettingType.digits, maxLen: 8),
-  SettingSpec('ssid', SettingType.text, minLen: 1, maxLen: 32),
-  SettingSpec('wpass', SettingType.password, minLen: 8, maxLen: 63),
   SettingSpec('blepin', SettingType.digits, minLen: 6, maxLen: 6),
   SettingSpec('vibev', SettingType.integer, min: 1, max: 10),
   SettingSpec('entry', SettingType.integer, min: 0, max: 900),
@@ -122,7 +120,6 @@ const settingSpecs = <SettingSpec>[
   SettingSpec('battlo', SettingType.decimal, min: 9, max: 13),
   SettingSpec('battcr', SettingType.decimal, min: 9, max: 13),
   SettingSpec('gauto', SettingType.boolean),
-  SettingSpec('wifiign', SettingType.boolean),
 ];
 
 SettingSpec? specFor(String key) {

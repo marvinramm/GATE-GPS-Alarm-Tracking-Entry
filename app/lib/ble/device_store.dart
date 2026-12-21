@@ -27,8 +27,7 @@ class DeviceStore {
     await p.remove(_kName);
   }
 
-  /// Keep the screen on while the home page is visible. Default on, like the
-  /// web interface.
+  /// Keep the screen on while connected. Default on.
   Future<bool> keepScreenOn() async => (await _p).getBool(_kAwake) ?? true;
 
   Future<void> setKeepScreenOn(bool on) async =>
