@@ -1,17 +1,66 @@
-# gate
+# GATE app
 
-A new Flutter project.
+Android app for the GATE motorcycle tracker. It talks to the ESP32 over Bluetooth LE using the protocol in [`docs/ble-protocol.md`](../docs/ble-protocol.md) (firmware 3.x) and mirrors the web interface of the device.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- **Scan and connect**: lists devices named `GATE_<serial>` that advertise the GATE service, with serial and signal. Remembers the last device and reconnects on start or as soon as it shows up. GATE is only reachable while awake (ignition on, alarm running or a short wake-up).
+- **Pairing**: requests MTU 517 and bonds right after connecting. Android asks for the 6 digit passkey (default `123456`). Clear message when pairing fails or the bond was deleted on GATE.
+- **Status**: pills for ignition, network (dBm), GPS (fix / search / off), alarm, door repeat, bad coverage, low battery latch, SMS outbox, Wi-Fi and busy. Large speed in km/h, temperature and humidity (hidden without sensor), satellites, battery coloured by the device thresholds, coordinates with HDOP and *Open in Maps*. Live via STATUS notifications, polling every 2 s as fallback. Keep screen on toggle.
+- **Control**: every command of the protocol (door pulse, second button, repeat start/stop, buzzer, GNSS on/off, locate, arm/disarm, modem on, prepaid credit, test SMS, Wi-Fi on/off, low battery reset, coverage reset, forget phones, sleep, restart, factory reset). Dangerous commands need a confirmation. Shows the RESPONSE message and the busy state.
+- **Settings**: form for all SETTINGS keys with the documented ranges, reads on open and writes only changed keys.
+- **Device**: INFO values, live log (last 500 lines), firmware update over BLE with progress, speed and remaining time. Updates also work over Wi-Fi in the web interface (`http://192.168.4.1`, Settings page).
+- English and German, following the device language.
 
-A few resources to get you started if this is your first Flutter project:
+## Build
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Requirements: Flutter 3.50 (Dart 3.14), Android SDK, JDK 17 or newer.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+cd app
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --release
+```
+
+The APK lands in `build/app/outputs/flutter-apk/app-release.apk`.
+
+### Release signing
+
+`android/app/build.gradle.kts` reads `android/key.properties` if it exists:
+
+```properties
+storePassword=...
+keyPassword=...
+keyAlias=gate
+storeFile=/absolute/path/to/gate-release.jks
+```
+
+Never commit this file or the keystore (both are in `.gitignore`). Without it the release build is signed with the debug key.
+
+### App icon
+
+The launcher icons are generated from `assets/icon_1024.png`, `assets/icon_foreground.png` and `assets/icon_background.png` (rendered from [`docs/logo.svg`](../docs/logo.svg)):
+
+```sh
+dart run flutter_launcher_icons
+```
+
+## Code map
+
+| Path | Content |
+|---|---|
+| `lib/ble/protocol.dart` | UUIDs, name prefix, command table |
+| `lib/ble/models.dart` | STATUS, RESPONSE, INFO and OTA message parsing |
+| `lib/ble/settings.dart` | SETTINGS keys, ranges, validation, change set |
+| `lib/ble/gate_ble.dart` | `GateBle` service interface, command/response matching, log buffer |
+| `lib/ble/fbp_gate_ble.dart` | `GateBle` on flutter_blue_plus: scan, connect, bond, subscribe, reconnect |
+| `lib/ble/ota.dart` | Firmware update state machine over an `OtaTransport` |
+| `lib/ble/device_store.dart` | Last device and preferences |
+| `lib/screens/` | Scan, pairing, status, control, settings, device pages |
+| `test/` | Unit tests and widget tests with `FakeGateBle` |
+
+## License
+
+CC BY-NC-SA 4.0, see [`LICENSING.md`](../LICENSING.md). © Marvin Ramm

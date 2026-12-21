@@ -109,8 +109,9 @@ void main() {
     );
     Color? valueColor;
     batt.text.visitChildren((span) {
-      if (span is TextSpan && span.text == '11.50')
+      if (span is TextSpan && span.text == '11.50') {
         valueColor = span.style?.color;
+      }
       return true;
     });
     expect(valueColor, GateColors.warn);

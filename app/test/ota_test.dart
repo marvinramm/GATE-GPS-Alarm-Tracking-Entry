@@ -113,6 +113,7 @@ void main() {
       final phases = <OtaPhase>[];
       u.progress.listen((p) => phases.add(p.phase));
       final r = await u.run(img);
+      await Future<void>.delayed(Duration.zero); // deliver queued events
       expect(r.phase, OtaPhase.done);
       expect(t.prepared, isTrue);
       expect(t.control, ['BEGIN ${img.length}', 'END']);
@@ -206,6 +207,7 @@ void main() {
         if (p.phase == OtaPhase.sending) sending.add(p);
       });
       await u.run(image(508 * 4));
+      await Future<void>.delayed(Duration.zero);
       expect(sending, isNotEmpty);
       expect(sending.last.sent, 508 * 4);
       expect(sending.last.fraction, 1.0);
