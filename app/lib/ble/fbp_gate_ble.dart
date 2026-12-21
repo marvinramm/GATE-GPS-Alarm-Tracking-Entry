@@ -174,28 +174,39 @@ class FbpGateBle extends GateBle {
         mtu: _mtu,
       ),
     );
-    if (Platform.isAndroid) {
-      try {
-        await dev.createBond(timeout: 90);
-      } on FlutterBluePlusException catch (e) {
-        throw GateBleException(LinkError.auth, e.description);
-      }
-    }
+    if (Platform.isAndroid) await _bond(dev);
 
     await _discover(dev);
 
-    // The first read proves the link is authenticated. A bond deleted on
-    // GATE (BLE FORGET) shows up here, so pair once more.
-    try {
-      await _readStatusOnce();
-    } on FlutterBluePlusException catch (e) {
-      if (!_isAuthError(e) || !Platform.isAndroid) rethrow;
+    // The first read proves the link is authenticated. Right after a fresh
+    // pairing Android may still be switching the link to the new keys, and
+    // GATE answers "insufficient authentication" for a moment. So retry a
+    // few times before treating it as a missing bond.
+    FlutterBluePlusException? lastAuth;
+    for (var i = 0; i < 4; i++) {
+      try {
+        await _readStatusOnce();
+        lastAuth = null;
+        break;
+      } on FlutterBluePlusException catch (e) {
+        if (!_isAuthError(e)) rethrow;
+        lastAuth = e;
+        await Future<void>.delayed(const Duration(milliseconds: 800));
+      }
+    }
+    if (lastAuth != null) {
+      if (!Platform.isAndroid) {
+        throw GateBleException(LinkError.auth, 'read: ${lastAuth.description}');
+      }
+      // A bond deleted on GATE (BLE FORGET) shows up here: pair once more.
       try {
         await dev.removeBond();
-        await dev.createBond(timeout: 90);
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        await _bond(dev);
+        await Future<void>.delayed(const Duration(milliseconds: 800));
         await _readStatusOnce();
       } on FlutterBluePlusException catch (e2) {
-        throw GateBleException(LinkError.auth, e2.description);
+        throw GateBleException(LinkError.auth, 're-pair: ${e2.description}');
       }
     }
 
@@ -214,6 +225,38 @@ class FbpGateBle extends GateBle {
         mtu: _mtu,
       ),
     );
+  }
+
+  /// Pairs with the passkey dialog of Android. createBond can report an
+  /// error although the bond was made (for example when Android finished the
+  /// pairing on its own), so the bond state decides, not the exception.
+  Future<void> _bond(BluetoothDevice dev) async {
+    if (await _isBonded(dev)) return;
+    Object? err;
+    try {
+      await dev.createBond(timeout: 90);
+    } on FlutterBluePlusException catch (e) {
+      err = e;
+    }
+    // give Android a moment to store the keys and encrypt the link
+    for (var i = 0; i < 10; i++) {
+      if (await _isBonded(dev)) {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    }
+    final d = err is FlutterBluePlusException ? err.description : 'not bonded';
+    throw GateBleException(LinkError.auth, 'bond: $d');
+  }
+
+  Future<bool> _isBonded(BluetoothDevice dev) async {
+    try {
+      final s = await dev.bondState.first.timeout(const Duration(seconds: 2));
+      return s == BluetoothBondState.bonded;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _discover(BluetoothDevice dev) async {
