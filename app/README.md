@@ -12,6 +12,12 @@ Android app for the GATE motorcycle tracker. It talks to the ESP32 over Bluetoot
 - **Device**: INFO values, live log (last 500 lines), firmware update over BLE with progress, speed and remaining time. Updates also work over Wi-Fi in the web interface (`http://192.168.4.1`, Settings page).
 - English and German, following the device language.
 
+## Notes
+
+- Commands that need the modem only answer when they are done, the app waits up to 75 s for them (10 s for the others).
+- The firmware update uses chunks of `min(chunk, MTU - 3)` bytes, written with response, and stops on any `{"ota":"error"}` notification.
+- Android 11 and older need the location permission and location services switched on for scanning.
+
 ## Build
 
 Requirements: Flutter 3.50 (Dart 3.14), Android SDK, JDK 17 or newer.
