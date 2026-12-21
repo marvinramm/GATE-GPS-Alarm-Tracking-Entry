@@ -146,7 +146,7 @@ Since firmware 3.1.0 this is the only way to update GATE without a cable.
 Use the plain application image (`GATE_vX.Y.Z.bin`). The merged image for an empty board is rejected.
 
 1. Write `BEGIN <size>` to OTA_CONTROL, size in bytes. Answer: `{"ota":"ready","chunk":508}` or `{"ota":"error","msg":"..."}`.
-2. Write the image in order to OTA_DATA, at most `chunk` bytes per write, as **write with response**. The response is the flow control, the next chunk may only follow after it.
+2. Write the image in order to OTA_DATA, at most `chunk` bytes per write (never more than 512, the ATT limit for an attribute value), as **write with response**. The response is the flow control, the next chunk may only follow after it.
 3. Every 64 kB GATE notifies `{"ota":"progress","bytes":65536}`.
 4. Write `END`. GATE verifies the image and answers `{"ota":"done"}`, then restarts after one second. On a bad image it answers `{"ota":"error","msg":"..."}` and keeps the old firmware.
 5. `ABORT` cancels at any time.

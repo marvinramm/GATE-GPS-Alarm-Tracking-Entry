@@ -5,6 +5,9 @@ import 'dart:typed_data';
 
 import 'models.dart';
 
+/// Largest attribute value BLE allows in one write.
+const int maxAttrLen = 512;
+
 /// What the OTA flow needs from the BLE link.
 abstract class OtaTransport {
   /// Negotiated ATT MTU.
@@ -139,7 +142,9 @@ class OtaUpdater {
       if (_abort) return await _aborted(sent, total);
       if (ready.kind != OtaKind.ready) return _fail(ready, sent, total);
 
-      final mtuPayload = transport.mtu - 3;
+      // ATT allows at most 512 bytes per attribute value, Android enforces
+      // it even when the MTU (517) would allow 514.
+      final mtuPayload = math.min(transport.mtu - 3, maxAttrLen);
       chunk = math.min(ready.chunk ?? mtuPayload, mtuPayload);
       if (chunk <= 0) {
         return _fail(const OtaMessage(OtaKind.error, msg: 'mtu'), 0, total);

@@ -158,6 +158,7 @@ static bool doBleStart()
         if (!otaBegin(size, "BLE", err)) { otaNotify("{\"ota\":\"error\",\"msg\":\"" + jsonEscape(err.c_str()) + "\"}"); return; }
         uint16_t mtu = conn.getMTU();
         otaChunk = mtu > 23 ? mtu - 3 : 20;
+        if (otaChunk > 512) otaChunk = 512;       // ATT limit, Android enforces it
         otaNextProgress = 65536;
         otaNotify("{\"ota\":\"ready\",\"chunk\":" + String(otaChunk) + "}");
       } else if (t == "END") {

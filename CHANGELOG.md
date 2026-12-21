@@ -9,6 +9,11 @@ ignition and battery sensing, shock sensor, SHT31, buzzer and a built-in 868.3 M
 
 ## App
 
+### 1.1.1
+
+- Firmware update over BLE failed with "data longer than allowed (514 > 512)". Chunks are now limited to 512 bytes,
+  the largest attribute value BLE allows.
+
 ### 1.1.0
 
 - For firmware 3.1: Wi-Fi settings, Wi-Fi commands and temperature / humidity removed.
@@ -27,6 +32,11 @@ First version of the Android app: BLE scan for `GATE_<serial>`, pairing with PIN
 device information with live log and firmware update over BLE.
 
 ## Firmware
+
+### 3.1.2
+
+- The OTA chunk size reported to the app is limited to 512 bytes (ATT limit). Firmware 3.1.1 reported 514 with an
+  MTU of 517, which Android refuses.
 
 ### 3.1.1
 
