@@ -379,15 +379,19 @@ function parse(s){
  const m=s.match(/^(\S+)\s+(\S+)\s?(.*)$/);
  return m?{time:m[1],tag:m[2],msg:m[3]}:{time:'',tag:'INFO',msg:s};
 }
+let busy=false;
 async function tick(){
+ if(busy) return;                              // never two requests at once
+ busy=true;
  try{
   const d=await (await fetch('/api/log?from='+from,{cache:'no-store'})).json();
   if(d.from>from && from!==0) lines=[];        // buffer wrapped, start over
   d.lines.forEach(s=>lines.push(parse(s)));
   if(lines.length>400) lines=lines.slice(-400);
-  from=d.head;
+  from=(d.next!==undefined)?d.next:d.head;
   if(d.lines.length) render();
  }catch(e){}
+ busy=false;
 }
 $('auto').onclick=()=>{auto=!auto;$('auto').classList.toggle('act',auto);};
 $('clr').onclick=()=>{lines=[];render();};

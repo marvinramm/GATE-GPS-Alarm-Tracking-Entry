@@ -54,14 +54,15 @@ static String jsonLogFrom(uint32_t from)
   j = "{\"head\":" + String(head) + ",\"from\":" + String(from) + ",\"lines\":[";
   char buf[LOG_WIDTH];
   bool comma = false;
-  for (uint32_t i = from; i < head; i++) {
+  uint32_t i = from;
+  for (; i < head; i++) {
     if (!logGet(i, buf, sizeof(buf))) continue;
     if (comma) j += ',';
     j += '"' + jsonEscape(buf) + '"';
     comma = true;
-    if (j.length() > 6000) break;
+    if (j.length() > 6000) { i++; break; }
   }
-  return j + "]}";
+  return j + "],\"next\":" + String(i) + "}";
 }
 
 static void touch() { wifiLastSeen = millis(); }
@@ -184,6 +185,15 @@ static bool bleBuilt = false;
 
 bool bleConnected() { return bleConns > 0; }
 
+// The library adds an open CCCD on its own. Adding it here with the
+// authenticated permission means only paired phones can subscribe.
+static void secureCccd(BLECharacteristic &c)
+{
+  BLEDescriptor d = c.createDescriptor(BLEUUID((uint16_t)0x2902), BLEPermission::ReadWriteAuthenticated, 2);
+  uint8_t off[2] = {0, 0};
+  if (d) d.setValue(off, 2);
+}
+
 static void notifyText(BLECharacteristic &c, const String &s)
 {
   if (!bleOn || !bleConns || !c) return;
@@ -243,13 +253,18 @@ static bool doBleStart()
     const BLEPermission W = BLEPermission::WriteAuthenticated;
     const BLEPermission RW = BLEPermission::ReadWriteAuthenticated;
 
+    // Every characteristic with a read permission must also carry the Read
+    // property, the library silently drops it otherwise.
     chStatus = svc.createCharacteristic(STATUS_UUID, BLEProperty::Read | BLEProperty::Notify, R);
+    secureCccd(chStatus);
     chStatus.onRead([](BLECharacteristic &c, const BLEConnInfo &) { c.setValue(statusJson()); });
 
     chCmd = svc.createCharacteristic(CMD_UUID, BLEProperty::Write, W);
     chCmd.onWrite([](BLECharacteristic &c, const BLEConnInfo &) { commandSubmit(c.getStringValue(), SRC_BLE); });
 
-    chResp = svc.createCharacteristic(RESP_UUID, BLEProperty::Notify, R);
+    chResp = svc.createCharacteristic(RESP_UUID, BLEProperty::Read | BLEProperty::Notify, R);
+    chResp.setValue(String("{}"));
+    secureCccd(chResp);
 
     chSet = svc.createCharacteristic(SET_UUID, BLEProperty::Read | BLEProperty::Write, RW);
     chSet.onRead([](BLECharacteristic &c, const BLEConnInfo &) { c.setValue(settingsJson()); });
@@ -262,10 +277,14 @@ static bool doBleStart()
     chInfo = svc.createCharacteristic(INFO_UUID, BLEProperty::Read, R);
     chInfo.onRead([](BLECharacteristic &c, const BLEConnInfo &) { c.setValue(infoJson()); });
 
-    chLog = svc.createCharacteristic(LOG_UUID, BLEProperty::Notify, R);
+    chLog = svc.createCharacteristic(LOG_UUID, BLEProperty::Read | BLEProperty::Notify, R);
+    chLog.setValue(String(""));
+    secureCccd(chLog);
     chLog.onSubscribe([](BLECharacteristic &, const BLEConnInfo &, uint16_t v) { if (v) logResync = true; });
 
-    chOtaC = svc.createCharacteristic(OTAC_UUID, BLEProperty::Write | BLEProperty::Notify, RW);
+    chOtaC = svc.createCharacteristic(OTAC_UUID, BLEProperty::Read | BLEProperty::Write | BLEProperty::Notify, RW);
+    chOtaC.setValue(String("{}"));
+    secureCccd(chOtaC);
     chOtaC.onWrite([](BLECharacteristic &c, const BLEConnInfo &conn) {
       String t = c.getStringValue(); t.trim();
       String err;
@@ -300,7 +319,13 @@ static bool doBleStart()
       }
     });
 
-    bleServer.start();
+    struct { BLECharacteristic *c; const char *n; } all[] = {
+      {&chStatus, "STATUS"}, {&chCmd, "COMMAND"}, {&chResp, "RESPONSE"}, {&chSet, "SETTINGS"},
+      {&chInfo, "INFO"}, {&chLog, "LOG"}, {&chOtaC, "OTA_CONTROL"}, {&chOtaD, "OTA_DATA"}};
+    for (auto &a : all) if (!*a.c) logErr(String("BLE characteristic missing: ") + a.n);
+
+    BTStatus st2 = bleServer.start();
+    if (!st2) logErr(String("BLE server start failed: ") + st2.toString());
     bleBuilt = true;
   }
 

@@ -292,7 +292,7 @@ void modemEnd()
 // garage shows up as no registration or a very weak signal.
 void coverageAtParking()
 {
-  if (!modemUp) return;                       // nothing known, keep the old state
+  if (!modemUp || !simReady) return;          // no SIM (PIN missing): nothing known about coverage
   modemRefreshSignal();
   bool weak = !netRegistered || netRssi == 99 || netRssi <= COV_MIN_CSQ;
   if (weak && !rtcCovBad) {

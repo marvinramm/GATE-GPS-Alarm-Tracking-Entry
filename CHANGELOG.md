@@ -9,12 +9,27 @@ ignition and battery sensing, shock sensor, SHT31, buzzer and a built-in 868.3 M
 
 ## App
 
+### 1.0.1
+
+- Pairing: the bond state of Android decides whether pairing worked, and the first read after a fresh pairing is
+  retried instead of removing the new bond right away. Error messages say which step failed.
+
 ### 1.0.0
 
 First version of the Android app: BLE scan for `GATE_<serial>`, pairing with PIN, live data, control, settings,
 device information with live log and firmware update over BLE.
 
 ## Firmware
+
+### 3.0.1
+
+- **BLE fix:** the characteristics RESPONSE, LOG and OTA_CONTROL were missing. The BLE library of core 4.0 silently
+  drops a characteristic that has a read permission without the Read property, so the app found the service but
+  aborted the connection right after pairing. They are now readable, and missing characteristics are logged.
+- The subscription descriptors (CCCD) are created with the authenticated permission. The library added them open,
+  which let an unpaired phone subscribe to the status and the log.
+- A SIM waiting for its PIN no longer marks the parking spot as "bad coverage".
+- Web log page: no more duplicated lines when the board answers slowly.
 
 ### 3.0.0
 
