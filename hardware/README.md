@@ -101,8 +101,44 @@ The housing in [`enclosure/`](enclosure) is made for the Kawasaki Ninja 400. Two
 | `GATE_Ninja400_top.3mf` | lid with logo, buzzer grid and terminal opening |
 | `GATE_Ninja400_bottom.3mf` | base |
 
+## Standby current
+
+Measured at 12 V on `BAT` with the ignition off, firmware 3.1 in deep sleep:
+
+| Configuration | Current |
+|---|---:|
+| GATE board alone (T-Call removed) | 0.42 mA |
+| GATE board with T-Call, deep sleep, modem powered down (`AT+CPOF`) | 2.3 mA |
+| difference: the T-Call dev board | about 1.9 mA |
+
+That is about 55 mAh per day or 1.7 Ah per month. A small motorcycle battery is noticeably drained after a few weeks of standing, so rev 2 has to get this down by an order of magnitude.
+
+**Where it goes (estimated, not measured part by part):**
+
+- **T-Call dev board, about 1.9 mA.** The ESP32 itself needs about 10 µA in deep sleep. The rest is the board around it: its own voltage regulation from 5 V, the USB serial converter, LEDs, and the A7670 which on the T-Call V1.0 has **no power switch**, it is only powered down by command and stays on the supply. None of this can be switched off by the firmware.
+- **GATE board, 0.42 mA**, from the always-on parts:
+  - LM74700 ideal diode controller, quiescent current in the order of 80 µA (datasheet typical).
+  - LMZM23601 buck module without load.
+  - The remote board, permanently on the 5 V rail.
+  - Battery divider 510k / 100k: 12.6 V / 610 kΩ ≈ 21 µA.
+  - The ignition divider draws nothing with the key off, the vibration pull-up only while the shock switch rests closed (3.3 V / 100 kΩ = 33 µA).
+
+**Rev 2 measures:**
+
+1. **No dev board.** ESP32 module (WROVER or ESP32-S3 with PSRAM) and the A7670E module directly on the GATE board. That removes the USB converter, LEDs and the second regulator from the standby path, USB only for flashing through a connector.
+2. **Load switch for the modem supply.** The LTE module gets its supply only when it is needed (wake-up, alarm, ignition). Its rail is completely off while parked, including the leakage of the powered-down module. Bulk capacitor behind the switch with soft start, the A7670 pulls up to 2 A peaks.
+3. **Switched battery divider.** High-side P-MOSFET (with a small N-MOSFET as driver) in front of the 510k / 100k divider, enabled by a GPIO only during the measurement. Saves the 21 µA. Alternative: much higher values (for example 2M / 390k) with a capacitor at the ADC pin for the sampling charge.
+4. **Reverse polarity protection without quiescent current.** A P-MOSFET in the plus line (gate to ground through a resistor, Zener clamp gate to source) instead of the LM74700. Slightly higher loss than the ideal diode controller, which does not matter at GATE's current. Keep the TVS diode.
+5. **Low-Iq buck.** A regulator chosen by its measured no-load input current at 12 V (low µA range), 3.3 V output directly for the ESP32. The modem gets its own rail behind the load switch (item 2).
+6. **Switched supply for the remote board** (also needed for its factory reset, see [remote-learning.md](../docs/remote-learning.md)).
+7. **Vibration switch pull-up** to 1 MΩ, or the ESP32 internal pull-up only during sleep, so a switch resting closed costs a few µA instead of 33 µA.
+8. Remove SHT31 with its pull-ups and the buzzer with Q4.
+
+Target for rev 2: well below 0.1 mA in standby with the board sleeping and the modem rail off.
+
 ## Known limitations of rev 1
 
+- Standby current of 2.3 mA, mostly the dev board (see above).
 - The remote is permanently powered from the 5 V rail. It cannot be power cycled by the ESP32, which the factory reset of the remote needs, and its quiescent current adds to the standby budget.
 - The remote LED is not read back, so the firmware cannot tell whether a learning sequence succeeded.
 - The SHT31 and the buzzer have no real use and are dropped in rev 2.

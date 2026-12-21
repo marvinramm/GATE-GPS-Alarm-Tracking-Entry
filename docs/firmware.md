@@ -7,7 +7,7 @@ How GATE behaves with firmware 3.x. Build and flashing: [firmware/README.md](../
 | State | Behaviour |
 |---|---|
 | Ignition on | awake. Door remote fires (1 s press, 3 s pause) until the key goes off. BLE advertises as `GATE_<serial>`, modem registers and takes SMS commands, GNSS searches for a fix. |
-| Key off | arming delay (default 15 min), then deep sleep at roughly 0.3 mA. The modem is switched off completely. |
+| Key off | arming delay (default 15 min), then deep sleep (rev 1: 2.3 mA at 12 V, see [hardware](../hardware/README.md#standby-current)). The modem is switched off completely. |
 | Shock while parked | wakes up and counts shocks for 10 s. A single bump goes back to sleep without powering the modem. Real movement starts the entry delay (default 3 min, turning the key cancels it), then the alarm SMS with a Google Maps link goes out and repeats every 5 min until the bike has been still for 15 min (hard limit 4 h). |
 | Timer while parked | every 90 min: inbox check, credit check, kept messages are sent. Skipped completely with a low battery, and only every 12 h with bad coverage. |
 

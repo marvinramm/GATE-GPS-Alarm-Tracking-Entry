@@ -6,7 +6,7 @@
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSING.md)
 
-**A small box for motorcycles that opens the garage door when you turn the key, tracks the bike over LTE and GNSS when someone moves it, and keeps an eye on the battery while drawing almost nothing in standby.**
+**A small box for motorcycles that opens the garage door when you turn the key, tracks the bike over LTE and GNSS when someone moves it, and keeps an eye on the battery while it is parked.**
 
 ![GATE enclosure for the Ninja 400](docs/images/enclosure.png)
 
@@ -21,7 +21,7 @@ Developed by **Marvin Ramm**, designed for the Kawasaki Ninja 400. This is the *
 - **Automatic garage door:** the board of a ZANPIERO 868.3 MHz remote (Hörmann compatible) sits on the PCB. Two solid state relays press its buttons, no mechanical relay, no reverse engineering of the radio protocol.
 - **Theft tracking:** SMD shock switch as wake-up source, configurable sensitivity and entry delay, alarm SMS with Google Maps link, continuous tracking mode, `LOC` and `TRACK` by SMS.
 - **Battery monitoring:** 12 V measurement over a high impedance divider. Below 11.8 V GATE sends **one** SMS and then stops all timer wake-ups, it only wakes on motion or the ignition until the battery is charged again.
-- **Low standby current:** ESP32 in deep sleep, modem completely off, roughly 0.3 mA while parked. Short wake-ups every 90 min for the SMS inbox.
+- **Standby:** ESP32 in deep sleep, modem powered down. Rev 1 draws 2.3 mA at 12 V while parked (most of it the T-Call dev board), rev 2 targets well below 0.1 mA, see [standby current](hardware/README.md#standby-current). Short wake-ups every 90 min for the SMS inbox.
 - **Garage aware:** GATE detects a parking spot without coverage by itself (when the key goes off or after failed attempts) and then leaves the modem off. Messages wait in an outbox until the bike is back in coverage. The theft alarm always tries to report.
 - **Automotive input:** ideal diode reverse polarity protection (LM74700-Q1), 1500 W TVS diodes, 36 V capable 5 V power module, ESD protected inputs.
 - **Switched output** for accessories like a wireless phone charger, plus a **loud buzzer** (80 dB, rev 1 only). Rev 1 also carries a temperature and humidity sensor, the firmware no longer uses it.
@@ -109,6 +109,7 @@ Step by step guide: **[docs/installation.md](docs/installation.md)**
 
 **Rev 2 hardware**
 
+- [ ] **Standby current** from 2.3 mA to well below 0.1 mA: ESP32 and A7670E modules directly on the board instead of the dev board, load switch for the modem supply, switched battery divider, P-MOSFET reverse polarity protection instead of the LM74700, low-Iq regulator. Details in [hardware/README.md](hardware/README.md#standby-current).
 - [ ] Remove the temperature and humidity sensor (SHT31) and its pull-ups.
 - [ ] Remove the buzzer (LS1) and its driver MOSFET (Q4).
 - [ ] Switchable supply for the remote board: lower standby current and a power cycle for its factory reset.
